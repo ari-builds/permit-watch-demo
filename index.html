@@ -43,6 +43,8 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
 .note{font-size:12.5px;color:var(--dim);margin-top:16px;line-height:1.6}
 .empty{padding:30px;color:var(--dim);text-align:center}
 @media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}#map{height:340px}.bar{grid-template-columns:130px 1fr 44px}}
+.lock{filter:blur(3px);user-select:none}
+.unlockbar{background:#101114;color:#fff;padding:10px 14px;border-radius:10px;margin:10px 0;font-size:14px}
 </style>
 </head>
 <body>
@@ -51,6 +53,7 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
     <div>
       <p class="eyebrow">Permit Watch · prepared for Blumer Homes</p>
       <h1>Home renovations in Calgary with no builder named</h1>
+<div class="unlockbar">Exact addresses unlock once the Client Acquisition agreement is signed. Map pins are approximate to about 1 km.</div>
       <p class="sub">Pulled live from the City of Calgary's building permit records. These are residential renovation, addition and suite permits filed with no contractor on them, so the homeowner may still be choosing who builds it.</p>
     </div>
     <div class="live"><span class="dot"></span><span id="fresh">Loading live data…</span></div>
@@ -103,6 +106,8 @@ const money=n=>n>=1e6?"$"+(n/1e6).toFixed(1)+"M":n>=1e3?"$"+Math.round(n/1e3)+"K
 const tidy=s=>(s||"").replace(/^\d+\s*-\s*/,"");
 let ALL=[],map,layer,view="leads";
 
+const lockAddr=r=>{const a=(r.originaladdress||"").toUpperCase();const m=a.match(/\b(ST|AV|AVE|DR|RD|CR|CRES|WY|WAY|BV|BLVD|PL|CL|CO|CT|GD|GR|HT|HL|LN|MR|PA|PT|RI|SQ|TC|TR|VW|WK|GA|GV|LD|ME|PR|RO|BA|CV|PZ|HE|MT|PK)\b\s*(NW|NE|SW|SE)?\s*$/);const tail=m?(m[1]+(m[2]?" "+m[2]:"")):"";return `<span class="lock">●●●● ●●●●●●●● ${tail}</span> · ${(r.communityname||"Calgary").toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}`};
+const fuzz=v=>Math.round(parseFloat(v)*100)/100;
 const isOpen=r=>r.permittype==="Residential Improvement Project"&&!r.contractorname;
 const who=r=>!r.applicantname?"":BIZ.test(r.applicantname)?"Via designer":"Homeowner";
 const isHome=isOpen;
@@ -146,15 +151,15 @@ function renderLeads(rows){
     const la=parseFloat(r.latitude),ln=parseFloat(r.longitude);
     if(!la||!ln)return;
     const rad=Math.max(5,Math.min(16,Math.sqrt(cost(r))/60));
-    L.circleMarker([la,ln],{radius:rad,color:"#c2410c",weight:1,fillOpacity:.45})
-      .bindPopup(`<b>${r.originaladdress||"Address withheld"}</b><br>${tidy(r.permitclass)} · ${r.workclass||""}<br>${money(cost(r))} · applied ${r.applieddate.slice(0,10)}<br>${r.statuscurrent||""}`)
+    L.circleMarker([fuzz(la),fuzz(ln)],{radius:rad,color:"#c2410c",weight:1,fillOpacity:.45})
+      .bindPopup(`<b>${lockAddr(r)}</b><br>${tidy(r.permitclass)} · ${r.workclass||""}<br>${money(cost(r))} · applied ${r.applieddate.slice(0,10)}<br>${r.statuscurrent||""}`)
       .addTo(layer);
     pts.push([la,ln]);
   });
   if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:13});
   $("list").innerHTML=rows.length?rows.slice(0,300).map(r=>`
     <div class="row" data-la="${r.latitude}" data-ln="${r.longitude}">
-      <div class="top"><span class="addr">${r.originaladdress||"Address withheld"}</span><span class="cost">${money(cost(r))}</span></div>
+      <div class="top"><span class="addr">${lockAddr(r)}</span><span class="cost">${money(cost(r))}</span></div>
       <div class="meta">${who(r)?`<span class="tag h">${who(r)}</span>`:""}${tidy(r.permitclass)} · ${r.workclass||""} · ${r.communityname||""}</div>
       <div class="meta">Applied ${r.applieddate.slice(0,10)} · ${r.statuscurrent||""}</div>
     </div>`).join(""):'<div class="empty">No open renovation permits match these filters.</div>';
