@@ -50,23 +50,23 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
   <header>
     <div>
       <p class="eyebrow">Permit Watch · prepared for Blumer Homes</p>
-      <h1>Homeowners planning work in Calgary</h1>
-      <p class="sub">Pulled live from the City of Calgary's building permit records. Homeowner permits are the ones with no contractor named, so the job may still be open.</p>
+      <h1>Home renovations in Calgary with no builder named</h1>
+      <p class="sub">Pulled live from the City of Calgary's building permit records. These are residential renovation, addition and suite permits filed with no contractor on them, so the homeowner may still be choosing who builds it.</p>
     </div>
     <div class="live"><span class="dot"></span><span id="fresh">Loading live data…</span></div>
   </header>
 
   <div class="stats">
-    <div class="stat"><b id="sCount">–</b><span>homeowner permits over the threshold</span></div>
+    <div class="stat"><b id="sCount">–</b><span>open renovation permits over the threshold</span></div>
     <div class="stat"><b id="sValue">–</b><span>estimated work in those permits</span></div>
     <div class="stat"><b id="sMedian">–</b><span>typical job value</span></div>
     <div class="stat"><b id="sWeek">–</b><span>new in the last 7 days</span></div>
   </div>
 
   <div class="tabs" id="tabs">
-    <button data-v="leads" class="on">Homeowner leads</button>
+    <button data-v="leads" class="on">Open renovation leads</button>
     <button data-v="intel">Competitor activity</button>
-    <button data-v="types">What homeowners are pulling</button>
+    <button data-v="types">What people are pulling</button>
   </div>
 
   <div class="filters" id="filters">
@@ -103,7 +103,9 @@ const money=n=>n>=1e6?"$"+(n/1e6).toFixed(1)+"M":n>=1e3?"$"+Math.round(n/1e3)+"K
 const tidy=s=>(s||"").replace(/^\d+\s*-\s*/,"");
 let ALL=[],map,layer,view="leads";
 
-const isHome=r=>!r.contractorname&&r.applicantname&&!BIZ.test(r.applicantname);
+const isOpen=r=>r.permittype==="Residential Improvement Project"&&!r.contractorname;
+const who=r=>!r.applicantname?"":BIZ.test(r.applicantname)?"Via designer":"Homeowner";
+const isHome=isOpen;
 const cost=r=>parseFloat(r.estprojectcost||0);
 
 async function load(){
@@ -135,7 +137,7 @@ function stats(rows){
 function renderLeads(rows){
   if(!map){
     map=L.map("map",{scrollWheelZoom:false}).setView([51.045,-114.07],10);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap © CARTO",maxZoom:18}).addTo(map);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(map);
   }
   if(layer)layer.remove();
   layer=L.layerGroup().addTo(map);
@@ -153,9 +155,9 @@ function renderLeads(rows){
   $("list").innerHTML=rows.length?rows.slice(0,300).map(r=>`
     <div class="row" data-la="${r.latitude}" data-ln="${r.longitude}">
       <div class="top"><span class="addr">${r.originaladdress||"Address withheld"}</span><span class="cost">${money(cost(r))}</span></div>
-      <div class="meta"><span class="tag h">Homeowner</span>${tidy(r.permitclass)} · ${r.workclass||""} · ${r.communityname||""}</div>
+      <div class="meta">${who(r)?`<span class="tag h">${who(r)}</span>`:""}${tidy(r.permitclass)} · ${r.workclass||""} · ${r.communityname||""}</div>
       <div class="meta">Applied ${r.applieddate.slice(0,10)} · ${r.statuscurrent||""}</div>
-    </div>`).join(""):'<div class="empty">No homeowner permits match these filters.</div>';
+    </div>`).join(""):'<div class="empty">No open renovation permits match these filters.</div>';
   document.querySelectorAll(".row").forEach(el=>el.onclick=()=>{
     const la=+el.dataset.la,ln=+el.dataset.ln; if(la&&ln)map.setView([la,ln],15);
   });
@@ -184,7 +186,7 @@ function renderTypes(rows){
   const c={};rows.forEach(r=>{const k=tidy(r.permitclass)||"Unspecified";c[k]=(c[k]||0)+1});
   const v={};rows.forEach(r=>{const k=tidy(r.permitclass)||"Unspecified";(v[k]=v[k]||[]).push(cost(r))});
   const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  $("viewTypes").innerHTML=bars("Homeowner permits by type",top)+
+  $("viewTypes").innerHTML=bars("Open renovation permits by type",top)+
     `<p class="note" style="margin-top:14px">${top.slice(0,3).map(([k])=>{const s=v[k].filter(x=>x>0).sort((a,b)=>a-b);return `${k}: typical ${s.length?money(s[Math.floor(s.length/2)]):"n/a"}`}).join(" · ")}</p>`;
 }
 
