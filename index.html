@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permit Watch · Blumer Homes</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#16181d;--dim:#6a6f78;--line:#e4e2da;--accent:#1f5fd6;--warm:#c2410c;--ok:#15803d}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a20;--ink:#f1f1ed;--dim:#9aa0a9;--line:#272b33;--accent:#7ea2ff;--warm:#fb923c;--ok:#4ade80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+h1{margin:0;font-size:30px;letter-spacing:-.02em;line-height:1.15}
+.sub{color:var(--dim);margin:6px 0 0;max-width:640px}
+.live{font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 20%,transparent)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--dim)}
+.tabs{display:flex;gap:6px;margin:18px 0 12px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--dim);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+select,input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+#map{height:520px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;max-height:520px;overflow:auto}
+.row{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.row .top{display:flex;justify-content:space-between;gap:10px}
+.row .addr{font-weight:600;font-size:14px}
+.row .cost{font-variant-numeric:tabular-nums;font-weight:600}
+.row .meta{font-size:12.5px;color:var(--dim);margin-top:2px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);margin-right:4px}
+.tag.h{color:var(--warm);border-color:color-mix(in srgb,var(--warm) 40%,transparent)}
+.bars{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.bar{display:grid;grid-template-columns:200px 1fr 56px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.bar i{display:block;height:10px;border-radius:6px;background:var(--accent)}
+.bar em{font-style:normal;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.note{font-size:12.5px;color:var(--dim);margin-top:16px;line-height:1.6}
+.empty{padding:30px;color:var(--dim);text-align:center}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}#map{height:340px}.bar{grid-template-columns:130px 1fr 44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Permit Watch · prepared for Blumer Homes</p>
+      <h1>Homeowners planning work in Calgary</h1>
+      <p class="sub">Pulled live from the City of Calgary's building permit records. Homeowner permits are the ones with no contractor named, so the job may still be open.</p>
+    </div>
+    <div class="live"><span class="dot"></span><span id="fresh">Loading live data…</span></div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b id="sCount">–</b><span>homeowner permits over the threshold</span></div>
+    <div class="stat"><b id="sValue">–</b><span>estimated work in those permits</span></div>
+    <div class="stat"><b id="sMedian">–</b><span>typical job value</span></div>
+    <div class="stat"><b id="sWeek">–</b><span>new in the last 7 days</span></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-v="leads" class="on">Homeowner leads</button>
+    <button data-v="intel">Competitor activity</button>
+    <button data-v="types">What homeowners are pulling</button>
+  </div>
+
+  <div class="filters" id="filters">
+    <select id="fMin">
+      <option value="100000" selected>$100K and up</option>
+      <option value="50000">$50K and up</option>
+      <option value="250000">$250K and up</option>
+      <option value="0">Any value</option>
+    </select>
+    <select id="fDays">
+      <option value="30">Last 30 days</option>
+      <option value="90" selected>Last 90 days</option>
+      <option value="14">Last 14 days</option>
+    </select>
+    <select id="fComm"><option value="">All communities</option></select>
+  </div>
+
+  <div id="viewLeads" class="grid">
+    <div id="map"></div>
+    <div class="list" id="list"></div>
+  </div>
+  <div id="viewIntel" class="bars" hidden></div>
+  <div id="viewTypes" class="bars" hidden></div>
+
+  <p class="note">Source: City of Calgary open data, Building Permits (c2es-76ed), refreshed by the City daily, usually a few days behind the application date. A blank contractor field does not always mean no contractor is hired. Outreach to these addresses is by postcard or door knock, not email or text. Built by NetClicks by Ari.</p>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const API="https://data.calgary.ca/resource/c2es-76ed.json";
+const BIZ=/\b(LTD|INC|CORP|LP|ULC|HOMES|GROUP|CONSTRUCTION|BUILD|DEVELOP|PARTNERSHIP|LIMITED|COMPANY|RENOVAT|DESIGN|CONTRACT|PROPERT|ROOFING|ELECTRIC|PLUMB|MECHANICAL|SOLAR|\d{6,})/i;
+const $=id=>document.getElementById(id);
+const money=n=>n>=1e6?"$"+(n/1e6).toFixed(1)+"M":n>=1e3?"$"+Math.round(n/1e3)+"K":"$"+Math.round(n);
+const tidy=s=>(s||"").replace(/^\d+\s*-\s*/,"");
+let ALL=[],map,layer,view="leads";
+
+const isHome=r=>!r.contractorname&&r.applicantname&&!BIZ.test(r.applicantname);
+const cost=r=>parseFloat(r.estprojectcost||0);
+
+async function load(){
+  const since=new Date(Date.now()-90*864e5).toISOString().slice(0,10);
+  const q=`${API}?$limit=12000&$order=applieddate DESC&$where=applieddate>'${since}'`;
+  const r=await fetch(encodeURI(q));
+  ALL=await r.json();
+  const newest=ALL[0]?.applieddate?.slice(0,10);
+  $("fresh").textContent=`${ALL.length.toLocaleString()} permits loaded · newest ${newest}`;
+  const comms=[...new Set(ALL.filter(isHome).map(r=>r.communityname).filter(Boolean))].sort();
+  $("fComm").innerHTML='<option value="">All communities</option>'+comms.map(c=>`<option>${c}</option>`).join("");
+  render();
+}
+
+function filtered(){
+  const min=+$("fMin").value, days=+$("fDays").value, comm=$("fComm").value;
+  const since=Date.now()-days*864e5;
+  return ALL.filter(r=>isHome(r)&&cost(r)>=min&&new Date(r.applieddate)>=since&&(!comm||r.communityname===comm));
+}
+
+function stats(rows){
+  const v=rows.map(cost).filter(x=>x>0).sort((a,b)=>a-b);
+  $("sCount").textContent=rows.length.toLocaleString();
+  $("sValue").textContent=money(v.reduce((a,b)=>a+b,0));
+  $("sMedian").textContent=v.length?money(v[Math.floor(v.length/2)]):"–";
+  $("sWeek").textContent=rows.filter(r=>new Date(r.applieddate)>=Date.now()-7*864e5).length;
+}
+
+function renderLeads(rows){
+  if(!map){
+    map=L.map("map",{scrollWheelZoom:false}).setView([51.045,-114.07],10);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap © CARTO",maxZoom:18}).addTo(map);
+  }
+  if(layer)layer.remove();
+  layer=L.layerGroup().addTo(map);
+  const pts=[];
+  rows.forEach((r,i)=>{
+    const la=parseFloat(r.latitude),ln=parseFloat(r.longitude);
+    if(!la||!ln)return;
+    const rad=Math.max(5,Math.min(16,Math.sqrt(cost(r))/60));
+    L.circleMarker([la,ln],{radius:rad,color:"#c2410c",weight:1,fillOpacity:.45})
+      .bindPopup(`<b>${r.originaladdress||"Address withheld"}</b><br>${tidy(r.permitclass)} · ${r.workclass||""}<br>${money(cost(r))} · applied ${r.applieddate.slice(0,10)}<br>${r.statuscurrent||""}`)
+      .addTo(layer);
+    pts.push([la,ln]);
+  });
+  if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:13});
+  $("list").innerHTML=rows.length?rows.slice(0,300).map(r=>`
+    <div class="row" data-la="${r.latitude}" data-ln="${r.longitude}">
+      <div class="top"><span class="addr">${r.originaladdress||"Address withheld"}</span><span class="cost">${money(cost(r))}</span></div>
+      <div class="meta"><span class="tag h">Homeowner</span>${tidy(r.permitclass)} · ${r.workclass||""} · ${r.communityname||""}</div>
+      <div class="meta">Applied ${r.applieddate.slice(0,10)} · ${r.statuscurrent||""}</div>
+    </div>`).join(""):'<div class="empty">No homeowner permits match these filters.</div>';
+  document.querySelectorAll(".row").forEach(el=>el.onclick=()=>{
+    const la=+el.dataset.la,ln=+el.dataset.ln; if(la&&ln)map.setView([la,ln],15);
+  });
+}
+
+function bars(title,entries,fmt){
+  const max=Math.max(...entries.map(e=>e[1]),1);
+  return `<h3 style="margin:0 0 10px;font-size:15px">${title}</h3>`+entries.map(([k,v])=>
+    `<div class="bar"><span>${k}</span><i style="width:${(v/max*100).toFixed(1)}%"></i><em>${fmt?fmt(v):v}</em></div>`).join("");
+}
+
+function renderIntel(){
+  const days=+$("fDays").value, since=Date.now()-days*864e5;
+  const rows=ALL.filter(r=>r.contractorname&&new Date(r.applieddate)>=since);
+  const newHomes=rows.filter(r=>/Single Family House|Semi-Detached|Rowhouse|Townhouse/i.test(r.permitclass||"")&&r.workclassgroup==="New");
+  const by={};newHomes.forEach(r=>{by[r.contractorname]=(by[r.contractorname]||0)+1});
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  const demo=ALL.filter(r=>r.workclassgroup==="Demolition"&&new Date(r.applieddate)>=since);
+  const dc={};demo.forEach(r=>{const c=r.communityname||"Unknown";dc[c]=(dc[c]||0)+1});
+  const topD=Object.entries(dc).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  $("viewIntel").innerHTML=bars(`New home permits by builder, last ${days} days`,top)+
+    `<div style="height:22px"></div>`+bars(`Demolitions by community (where infill starts), last ${days} days`,topD);
+}
+
+function renderTypes(rows){
+  const c={};rows.forEach(r=>{const k=tidy(r.permitclass)||"Unspecified";c[k]=(c[k]||0)+1});
+  const v={};rows.forEach(r=>{const k=tidy(r.permitclass)||"Unspecified";(v[k]=v[k]||[]).push(cost(r))});
+  const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  $("viewTypes").innerHTML=bars("Homeowner permits by type",top)+
+    `<p class="note" style="margin-top:14px">${top.slice(0,3).map(([k])=>{const s=v[k].filter(x=>x>0).sort((a,b)=>a-b);return `${k}: typical ${s.length?money(s[Math.floor(s.length/2)]):"n/a"}`}).join(" · ")}</p>`;
+}
+
+function render(){
+  const rows=filtered();stats(rows);
+  $("viewLeads").hidden=view!=="leads";$("viewIntel").hidden=view!=="intel";$("viewTypes").hidden=view!=="types";
+  $("fMin").style.display=view==="intel"?"none":"";$("fComm").style.display=view==="intel"?"none":"";
+  if(view==="leads"){renderLeads(rows);setTimeout(()=>map.invalidateSize(),50)}
+  if(view==="intel")renderIntel();
+  if(view==="types")renderTypes(rows);
+}
+
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));view=b.dataset.v;render()};
+["fMin","fDays","fComm"].forEach(id=>$(id).onchange=render);
+load().catch(e=>{$("fresh").textContent="Could not reach the City's data right now.";console.error(e)});
+</script>
+</body>
+</html>
