@@ -319,19 +319,20 @@ function makeLetter(r){
   const l=$("letter");l.hidden=false;
   const masked=!SIGNED();
   l.innerHTML=`<h2>Postcard · batch ${code}</h2>
-   <p class="k">4 by 6 inches, printed both sides. Front carries the hook, back carries the masked address and the QR.</p>
+   <p class="k">4 by 6 inches, printed both sides, sent from Steve.</p>
    <div class="pcwrap">
      <div class="pc dark">
-       <div class="eyeb">Permit Watch · Calgary</div>
-       <h3>You pulled a permit. Nobody is building it yet.</h3>
-       <p>Steve Blumer has 34 years in Calgary construction and manages the build for a flat project fee. No markup on the trades.</p>
+       <div class="eyeb">A note from Steve Blumer · Calgary</div>
+       <h3>Hi neighbour, I saw your permit come through.</h3>
+       <p>I&#39;ve been building in Calgary for 34 years. If you haven&#39;t picked a builder yet, I&#39;d be happy to grab a coffee and walk through the plans with you.</p>
        <div class="foot"><b>Steve Blumer</b>403 923 0015</div>
        <div class="qrb"><img alt="QR" width="62" height="62" src="https://api.qrserver.com/v1/create-qr-code/?size=124x124&data=${encodeURIComponent(link)}"></div>
      </div>
      <div class="pc light">
-       <div class="msg"><b>Why you got this</b>
-         The City of Calgary shows a permit at your address with no contractor named. If you are still deciding who builds it, this is the short version: flat fee, one person accountable, 34 years of Calgary builds.
-         <br><br>Scan for the full picture. No form, no call required.
+       <div class="msg"><b>A quick hello</b>
+         Building permits in Calgary are public, which is how your project crossed my desk. I run builds start to finish for a flat fee, and I don&#39;t mark up the trades.
+         <br><br>No pressure at all. Scan the code to see some of my work, or just give me a call. Already have a builder? Pass this to a neighbour who might need one.
+         <br><br>Steve
        </div>
        <div class="stamp">postage</div>
        <div class="addr">
@@ -355,7 +356,7 @@ function renderGov(){
     ["MySBA","SBA certifications, size standards and the local district office. Where 8(a) and HUBZone live.","https://www.sba.gov"]
   ];
   $("viewGov").innerHTML=`<h3 style="margin:0 0 6px;font-size:15px">Government contracts · Bid Finder</h3>
-    <p class="note" style="margin:0 0 10px">Your clients bid in their own name. You find the work, they sign. A minor cannot be the prime, so never register a bid in your name.</p>
+    <p class="note" style="margin:0 0 10px">How it works: we find the opportunities and prep the paperwork. You bid in your own company name and sign, so the contract and the payment stay with you.</p>
     <div class="govgrid">${cards.map(([n,d,u])=>`<div class="govcard"><b>${n}</b><span>${d}</span><a href="${u}" target="_blank" rel="noopener">${u.replace("https://","")}</a></div>`).join("")}</div>`;
 }
 
