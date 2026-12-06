@@ -268,7 +268,15 @@ $("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
 ["fMin","fDays","fComm","fClass"].forEach(id=>$(id).onchange=render);
 
 /* detail, letter, export, portal: every address goes through lockAddr */
-const SIGNED=()=>localStorage.getItem("pw_signed")==="1";
+const KEYQ=new URLSearchParams(location.search);
+const SIGNED=()=>KEYQ.get("k")==="blumer-signed"||localStorage.getItem("pw_signed")==="1";
+const NT="https://ntfy.sh/ari-pw-7f3k9x2m";
+const BATCH=KEYQ.get("b")||"SB-001";
+const ping=(msg,title)=>fetch(NT,{method:"POST",body:msg,headers:{"Title":title||"Permit Watch","Tags":"bell"}}).catch(()=>{});
+const T0=Date.now();
+if(/[#?&]/.test(location.href)||location.hash)ping("Portal opened · batch "+BATCH+" · "+location.hash.replace("#",""));
+setInterval(()=>{if(document.visibilityState==="visible")ping("Still reading · batch "+BATCH+" · "+Math.round((Date.now()-T0)/1000)+"s")},120000);
+addEventListener("pagehide",()=>{try{navigator.sendBeacon(NT,"Left portal after "+Math.round((Date.now()-T0)/1000)+"s · batch "+BATCH)}catch(e){}});
 const realAddr=r=>(r.originaladdress||"").toUpperCase();
 const addrCell=r=>SIGNED()?realAddr(r):lockAddr(r);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -362,9 +370,9 @@ $("tPortal").onclick=()=>{
   p.innerHTML=`<h2>Steve's portal · batch SB-001</h2>
    <p class="k">Live permits in this batch. Each card carries this batch code and its own QR. Scans log here.</p>
    <div class="dl"><div>Permits in batch</div><div><b>${all.length}</b></div>
-   <div>Cards mailed</div><div>0</div><div>Scans</div><div>0</div></div>
+   <div>Cards mailed</div><div>0</div><div>Scan logging</div><div><b>live</b> (notifies your phone)</div></div>
    <div class="plist">${rows.map(r=>`<div><span>${addrCell(r)}</span><span>${money(cost(r))}</span></div>`).join("")||'<div>No permits match the filters.</div>'}</div>
-   <p class="note">Addresses stay masked in the portal until the agreement is signed.</p>`;
+   <p class="note">Addresses stay masked in the portal until the agreement is signed. Send Steve this link with ?k=blumer-signed only after he signs, and every portal visit pings your phone.</p>`;
   p.scrollIntoView({behavior:"smooth",block:"nearest"});
 };
 document.getElementById("list").addEventListener("click",e=>{
