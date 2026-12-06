@@ -56,6 +56,27 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
 .qr{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
 .plist{max-height:340px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
 .plist div{padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.pcwrap{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+.pc{width:340px;height:227px;border-radius:10px;overflow:hidden;position:relative;font-size:11px;box-shadow:0 8px 26px rgba(0,0,0,.18)}
+.pc.dark{background:#14161b;color:#fff;padding:18px}
+.pc.dark:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:#c2410c}
+.pc .eyeb{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#9aa0a9;margin-bottom:8px}
+.pc h3{margin:0 0 8px;font-size:19px;line-height:1.15;letter-spacing:-.02em;max-width:220px}
+.pc p{margin:0;font-size:10.5px;line-height:1.5;color:#c9ced7;max-width:225px}
+.pc .foot{position:absolute;left:18px;bottom:16px;font-size:10px;color:#9aa0a9}
+.pc .foot b{color:#fff;display:block;font-size:11.5px}
+.pc .qrb{position:absolute;right:14px;bottom:14px;background:#fff;padding:5px;border-radius:6px;line-height:0}
+.pc.light{background:#fff;color:#11151c;border:1px solid #e4e2da;display:grid;grid-template-columns:1.15fr 1fr;position:relative}
+.pc.light .msg{padding:16px;font-size:10.5px;line-height:1.55;border-right:1px dashed #d8d5cc}
+.pc.light .msg b{display:block;font-size:12px;margin-bottom:6px}
+.pc.light .addr{padding:14px;display:flex;flex-direction:column;justify-content:center;gap:5px;font-size:10px;color:#3c4149}
+.pc.light .addr i{display:block;height:1px;background:#d8d5cc}
+.pc.light .stamp{position:absolute;top:10px;right:10px;width:42px;height:34px;border:1px dashed #cfccc3;border-radius:3px;font-size:8px;display:grid;place-items:center;color:#9aa0a9;text-align:center;line-height:1.1}
+.govgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
+.govcard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.govcard b{display:block;font-size:14px;margin-bottom:3px}
+.govcard span{font-size:12.5px;color:var(--dim);display:block;margin-bottom:8px}
+.govcard a{font-size:12.5px;color:var(--accent);text-decoration:none;font-weight:600}
 .lock{filter:blur(3px);user-select:none}
 .unlockbar{background:#101114;color:#fff;padding:10px 14px;border-radius:10px;margin:10px 0;font-size:14px}
 </style>
@@ -65,9 +86,9 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
   <header>
     <div>
       <p class="eyebrow">Permit Watch · prepared for Blumer Homes</p>
-      <h1>Home renovations in Calgary with no builder named</h1>
+      <h1>Calgary permits with no builder named</h1>
 <div class="unlockbar">Exact addresses unlock once the Client Acquisition agreement is signed. Map pins are approximate to about 1 km.</div>
-      <p class="sub">Pulled live from the City of Calgary's building permit records. These are residential renovation, addition and suite permits filed with no contractor on them, so the homeowner may still be choosing who builds it.</p>
+      <p class="sub">Pulled live from the City of Calgary's building permit records. Residential, multi-family, townhome and commercial permits filed with no contractor on the record. The owner may still be choosing who builds it.</p>
     </div>
     <div class="live"><span class="dot"></span><span id="fresh">Loading live data…</span></div>
   </header>
@@ -83,6 +104,7 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
     <button data-v="leads" class="on">Open renovation leads</button>
     <button data-v="intel">Competitor activity</button>
     <button data-v="types">What people are pulling</button>
+    <button data-v="gov">Government contracts</button>
   </div>
 
   <div class="filters" id="filters">
@@ -97,6 +119,12 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
       <option value="90" selected>Last 90 days</option>
       <option value="14">Last 14 days</option>
     </select>
+    <select id="fClass">
+      <option value="">All permit types</option>
+      <option value="residential">Residential</option>
+      <option value="multifamily">Multi-family and townhomes</option>
+      <option value="commercial">Commercial and institutional</option>
+    </select>
     <select id="fComm"><option value="">All communities</option></select>
   </div>
 
@@ -106,6 +134,7 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
   </div>
   <div id="viewIntel" class="bars" hidden></div>
   <div id="viewTypes" class="bars" hidden></div>
+  <div id="viewGov" class="bars" hidden></div>
 
   <div class="toolbar">
     <button class="toolbtn" id="tLetter">Postcard letter</button>
@@ -131,9 +160,14 @@ let ALL=[],map,layer,view="leads";
 
 const lockAddr=r=>{const a=(r.originaladdress||"").toUpperCase();const m=a.match(/\b(ST|AV|AVE|DR|RD|CR|CRES|WY|WAY|BV|BLVD|PL|CL|CO|CT|GD|GR|HT|HL|LN|MR|PA|PT|RI|SQ|TC|TR|VW|WK|GA|GV|LD|ME|PR|RO|BA|CV|PZ|HE|MT|PK)\b\s*(NW|NE|SW|SE)?\s*$/);const tail=m?(m[1]+(m[2]?" "+m[2]:"")):"";return `<span class="lock">●●●● ●●●●●●●● ${tail}</span> · ${(r.communityname||"Calgary").toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}`};
 const fuzz=v=>Math.round(parseFloat(v)*100)/100;
-const isOpen=r=>r.permittype==="Residential Improvement Project"&&!r.contractorname;
+const RESI=/Residential Improvement|Single Family|Semi-Detached|Rowhouse|Townhouse|Secondary Suite|Detached Garage|Duplex/i;
+const MULTI=/Multi-Family|Multi Residential|Multi Family|Apartment|Rowhouse|Townhouse|Semi-Detached/i;
+const COMM=/Commercial|Industrial|Institutional|Assembly|Office|Retail|Restaurant|Warehouse|Hotel|Church|School/i;
+const cls=r=>{const t=(r.permittype||"")+" "+(r.permitclass||"")+" "+(r.workclass||"");return COMM.test(t)?"commercial":(MULTI.test(t)?"multifamily":"residential")};
+const isOpen=r=>!r.contractorname;
 const who=r=>!r.applicantname?"":BIZ.test(r.applicantname)?"Via designer":"Homeowner";
 const isHome=isOpen;
+const wantClass=()=>$("fClass")?$("fClass").value:"";
 const cost=r=>parseFloat(r.estprojectcost||0);
 
 async function load(){
@@ -151,7 +185,8 @@ async function load(){
 function filtered(){
   const min=+$("fMin").value, days=+$("fDays").value, comm=$("fComm").value;
   const since=Date.now()-days*864e5;
-  return ALL.filter(r=>isHome(r)&&cost(r)>=min&&new Date(r.applieddate)>=since&&(!comm||r.communityname===comm));
+  const wc=wantClass();
+  return ALL.filter(r=>isHome(r)&&cost(r)>=min&&new Date(r.applieddate)>=since&&(!comm||r.communityname===comm)&&(!wc||cls(r)===wc));
 }
 
 function stats(rows){
@@ -220,16 +255,17 @@ function renderTypes(rows){
 
 function render(){
   const rows=filtered();stats(rows);
-  $("viewLeads").hidden=view!=="leads";$("viewIntel").hidden=view!=="intel";$("viewTypes").hidden=view!=="types";
+  $("viewLeads").hidden=view!=="leads";$("viewIntel").hidden=view!=="intel";$("viewTypes").hidden=view!=="types";$("viewGov").hidden=view!=="gov";
   $("fMin").style.display=view==="intel"?"none":"";$("fComm").style.display=view==="intel"?"none":"";
   if(view==="leads"){renderLeads(rows);setTimeout(()=>map.invalidateSize(),50)}
   if(view==="intel")renderIntel();
   if(view==="types")renderTypes(rows);
+  if(view==="gov")renderGov();
 }
 
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));view=b.dataset.v;render()};
-["fMin","fDays","fComm"].forEach(id=>$(id).onchange=render);
+["fMin","fDays","fComm","fClass"].forEach(id=>$(id).onchange=render);
 
 /* detail, letter, export, portal: every address goes through lockAddr */
 const SIGNED=()=>localStorage.getItem("pw_signed")==="1";
@@ -264,19 +300,46 @@ function makeLetter(r){
   const code="SB-001";
   const link="https://ari-builds.github.io/permit-watch-demo/#"+encodeURIComponent(code);
   const l=$("letter");l.hidden=false;
-  l.innerHTML=`<h2>Postcard preview · batch ${code}</h2>
-   <p class="k">One card per permit. The QR opens the homeowner portal and logs the scan.</p>
-   <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-top:12px">
-     <div class="post">
-       <b>${SIGNED()?esc(realAddr(r)):"Homeowner"}</b><br>${esc(r.communityname||"Calgary")}<br><br>
-       Curious what your renovation permit is worth to a builder?<br>
-       Steve Blumer has 34 years in Calgary construction and manages the build for a flat project fee.<br><br>
-       Scan the code or call 403 923 0015.
+  const masked=!SIGNED();
+  l.innerHTML=`<h2>Postcard · batch ${code}</h2>
+   <p class="k">4 by 6 inches, printed both sides. Front carries the hook, back carries the masked address and the QR.</p>
+   <div class="pcwrap">
+     <div class="pc dark">
+       <div class="eyeb">Permit Watch · Calgary</div>
+       <h3>You pulled a permit. Nobody is building it yet.</h3>
+       <p>Steve Blumer has 34 years in Calgary construction and manages the build for a flat project fee. No markup on the trades.</p>
+       <div class="foot"><b>Steve Blumer</b>403 923 0015</div>
+       <div class="qrb"><img alt="QR" width="62" height="62" src="https://api.qrserver.com/v1/create-qr-code/?size=124x124&data=${encodeURIComponent(link)}"></div>
      </div>
-     <div class="qr"><img alt="QR for batch ${code}" width="108" height="108" src="https://api.qrserver.com/v1/create-qr-code/?size=216x216&data=${encodeURIComponent(link)}"><span>${code}</span></div>
+     <div class="pc light">
+       <div class="msg"><b>Why you got this</b>
+         The City of Calgary shows a permit at your address with no contractor named. If you are still deciding who builds it, this is the short version: flat fee, one person accountable, 34 years of Calgary builds.
+         <br><br>Scan for the full picture. No form, no call required.
+       </div>
+       <div class="stamp">postage</div>
+       <div class="addr">
+         <span>${masked?"Homeowner":"<b>"+esc(realAddr(r))+"</b>"}</span>
+         <span>${esc(r.communityname||"Calgary")}</span>
+         <i></i><i></i><i></i>
+         <span style="margin-top:6px;font-size:9px">Permit ${esc(r.permitnum||"")} · ${esc((r.applieddate||"").slice(0,10))}</span>
+       </div>
+     </div>
    </div>
-   <p class="note">Address on the card: ${SIGNED()?"full address":"masked until signed"}. Nothing prints before the agreement is signed.</p>`;
+   <p class="note">${masked?"The street address is masked until the agreement is signed. Nothing prints before then.":"Address unlocked for printing."}</p>`;
   l.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function renderGov(){
+  const cards=[
+    ["DSBS","Small business federal subcontracting directory. Contractors list their NAICS codes here so primes can find them.","https://dsbs.sba.gov"],
+    ["SubNet","Federal subcontracting opportunities posted by primes who need subs. The fastest place to find work that is already funded.","https://www.sba.gov"],
+    ["USASpending","Every federal award, prime and sub, with the agency, value and recipient. Use it to find primes who already win in your trade.","https://www.usaspending.gov"],
+    ["SAM.gov","Registration required before anyone can be paid by the federal government. Entity, UEI and NAICS.","https://sam.gov"],
+    ["MySBA","SBA certifications, size standards and the local district office. Where 8(a) and HUBZone live.","https://www.sba.gov"]
+  ];
+  $("viewGov").innerHTML=`<h3 style="margin:0 0 6px;font-size:15px">Government contracts · Bid Finder</h3>
+    <p class="note" style="margin:0 0 10px">Your clients bid in their own name. You find the work, they sign. A minor cannot be the prime, so never register a bid in your name.</p>
+    <div class="govgrid">${cards.map(([n,d,u])=>`<div class="govcard"><b>${n}</b><span>${d}</span><a href="${u}" target="_blank" rel="noopener">${u.replace("https://","")}</a></div>`).join("")}</div>`;
 }
 
 function csv(){
