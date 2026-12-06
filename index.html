@@ -122,7 +122,8 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
     <select id="fClass">
       <option value="">All permit types</option>
       <option value="residential">Residential</option>
-      <option value="multifamily">Multi-family and townhomes</option>
+      <option value="townhome">Townhomes and rowhouses</option>
+      <option value="multifamily">Multi-family and apartments</option>
       <option value="commercial">Commercial and institutional</option>
     </select>
     <select id="fComm"><option value="">All communities</option></select>
@@ -163,7 +164,15 @@ const fuzz=v=>Math.round(parseFloat(v)*100)/100;
 const RESI=/Residential Improvement|Single Family|Semi-Detached|Rowhouse|Townhouse|Secondary Suite|Detached Garage|Duplex/i;
 const MULTI=/Multi-Family|Multi Residential|Multi Family|Apartment|Rowhouse|Townhouse|Semi-Detached/i;
 const COMM=/Commercial|Industrial|Institutional|Assembly|Office|Retail|Restaurant|Warehouse|Hotel|Church|School/i;
-const cls=r=>{const t=(r.permittype||"")+" "+(r.permitclass||"")+" "+(r.workclass||"");return COMM.test(t)?"commercial":(MULTI.test(t)?"multifamily":"residential")};
+const cls=r=>{
+  const t=r.permittype||"", c=r.permitclass||"", code=parseInt(c,10)||0;
+  if(/Commercial \/ Multi Family/i.test(t)){
+    if(/Townhouse|Rowhouse|\bThs\b|\bRhs\b/i.test(c)||(code>=1600&&code<1800))return "townhome";
+    if(/Apartment|\bApt\b|Semi Detached \(2 Unit\)|Senior Citizen|Multi/i.test(c)||(code>=1400&&code<1600)||code===5302)return "multifamily";
+    return "commercial";
+  }
+  return "residential";
+};
 const isOpen=r=>!r.contractorname;
 const who=r=>!r.applicantname?"":BIZ.test(r.applicantname)?"Via designer":"Homeowner";
 const isHome=isOpen;
