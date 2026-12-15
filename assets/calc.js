@@ -225,8 +225,13 @@
       runCalc.disabled = !(areaSelect.value && tradeSelect.value);
     }
 
-    areaSelect.addEventListener("change", function () { updateRunButton(); writeParams(); });
-    tradeSelect.addEventListener("change", function () { updateRunButton(); writeParams(); });
+    function onSelectChange() { updateRunButton(); writeParams(); }
+    areaSelect.addEventListener("change", onSelectChange);
+    areaSelect.addEventListener("input", onSelectChange);
+    tradeSelect.addEventListener("change", onSelectChange);
+    tradeSelect.addEventListener("input", onSelectChange);
+    // Fallback: check button state periodically
+    setInterval(updateRunButton, 500);
 
     runCalc.addEventListener("click", function () {
       if (runCalc.disabled) return;
@@ -429,6 +434,7 @@
 
       var code = "PW-" + Math.random().toString(36).substr(2, 6).toUpperCase();
       var link = "https://ari-builds.github.io/permit-watch-demo/#" + encodeURIComponent(code);
+      var qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=124x124&data=" + encodeURIComponent(link);
 
       var html =
         '<div class="pcwrap">' +
@@ -437,7 +443,7 @@
         '<h3>Hi neighbour, I saw your permit come through.</h3>' +
         '<p>I specialize in ' + esc(tradeLabel.toLowerCase()) + ' work across ' + esc(areaLabel) + '. If you haven\'t picked a ' + esc(tradeLabel.toLowerCase()) + ' contractor yet, I\'d be happy to grab a coffee and walk through the plans with you.</p>' +
         '<div class="foot"><b>Your Builder</b>' + phone + '</div>' +
-        '<div class="qrb"><img alt="QR" width="62" height="62" src="https://api.qrserver.com/v1/create-qr-code/?size=124x124&data=' + encodeURIComponent(link) + '"></div>' +
+        '<div class="qrb"><img alt="QR" width="62" height="62" src="' + qrUrl + '" onerror="this.style.display=\'none\'"></div>' +
         '</div>' +
         '<div class="pc light">' +
         '<div class="msg"><b>A quick hello</b>' +
