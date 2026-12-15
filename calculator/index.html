@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Permit Lead Calculator · NetClicks</title>
+<meta name="description" content="Calculate homeowner leads from recent building permits in Calgary and Airdrie. Pick an area and trade to see infill, townhome, multi-family and renovation permit counts.">
+<link rel="canonical" href="https://ari-builds.github.io/permit-watch-demo/calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Permit Lead Calculator">
+<meta property="og:description" content="See how many homeowner leads are in your area and trade. No email gate.">
+<meta name="theme-color" content="#1f5fd6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f5fd6'/%3E%3Cpath d='M8 16h16M16 8v16' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/calc.css">
+<script src="assets/calc.js" defer></script>
+</head>
+<body data-page="calculator">
+<main>
+<section class="hero">
+<div class="hero-orb" aria-hidden="true"></div>
+<div class="inner">
+<p class="kicker">Permit Lead Calculator</p>
+<h1>How many homeowner leads <em>did you miss</em> this month?</h1>
+<p class="lead">Pick an area and a trade. We'll show you the last 30 days of permits — infill, townhomes, multi-family, renos — and how many have no contractor on file.</p>
+<div class="hero-cta" id="heroCta" hidden>
+<a class="btn btn-cta" href="#results">View your results</a>
+</div>
+</div>
+</section>
+
+<section class="section-block" aria-labelledby="pickerHeading">
+<div class="section">
+<div class="picker-wrap" id="picker">
+<h2 id="pickerHeading" class="visually-hidden">Choose area and trade</h2>
+
+<div class="picker-grid">
+<div class="picker-col">
+<label for="areaSelect" class="picker-label">Area</label>
+<select id="areaSelect" class="picker-select">
+<option value="">Select area…</option>
+<optgroup label="Calgary — by quadrant">
+<option value="calgary-nw">NW</option>
+<option value="calgary-ne">NE</option>
+<option value="calgary-sw">SW</option>
+<option value="calgary-se">SE</option>
+</optgroup>
+<optgroup label="Calgary — by community">
+<option value="calgary-CORNERSTONE">Cornerstone</option>
+<option value="calgary-RANGEVIEW">Rangeview</option>
+<option value="calgary-MAHOGANY">Mahogany</option>
+<option value="calgary-PINE CREEK">Pine Creek</option>
+<option value="calgary-ALPINE PARK">Alpine Park</option>
+<option value="calgary-LIVINGSTON">Livingston</option>
+<option value="calgary-GLACIER RIDGE">Glacier Ridge</option>
+<option value="calgary-LEWISBURG">Lewisburg</option>
+<option value="calgary-HASKAYNE">Haskayne</option>
+<option value="calgary-MORAINE">Moraine</option>
+<option value="calgary-LEGACY">Legacy</option>
+<option value="calgary-CARRINGTON">Carrington</option>
+<option value="calgary-RICARDO RANCH">Ricardo Ranch</option>
+<option value="calgary-HOTCHKISS">Hotchkiss</option>
+<option value="calgary-ALTADORE">Altadore</option>
+<option value="calgary-DOWNTOWN COMMERCIAL CORE">Downtown</option>
+</optgroup>
+<optgroup label="Airdrie">
+<option value="airdrie">Airdrie (all)</option>
+</optgroup>
+</select>
+</div>
+
+<div class="picker-col">
+<label for="tradeSelect" class="picker-label">Trade</label>
+<select id="tradeSelect" class="picker-select">
+<option value="">Select trade…</option>
+<option value="framing">Framing / Carpentry</option>
+<option value="electrical">Electrical</option>
+<option value="plumbing">Plumbing</option>
+<option value="hvac">HVAC</option>
+<option value="insulation">Insulation</option>
+<option value="drywall">Drywall</option>
+<option value="concrete">Concrete / Foundation</option>
+<option value="roofing">Roofing</option>
+<option value="excavation">Excavation</option>
+<option value="general">General Contractor</option>
+</select>
+</div>
+</div>
+
+<button class="btn btn-cta btn-full" id="runCalc" disabled>Calculate leads</button>
+<p class="picker-note">No email required. Results update instantly. Share the link with your team.</p>
+</div>
+</section>
+
+<section class="section-block pale" id="results" hidden aria-labelledby="resultsHeading">
+<div class="section">
+<h2 id="resultsHeading">Your lead snapshot</h2>
+<p class="lead" id="resultsSummary"></p>
+
+<div class="stats-grid" id="statsGrid"></div>
+
+<div class="missed-wrap" id="missedWrap">
+<div class="missed-card">
+<p class="missed-label">You missed</p>
+<p class="missed-number" id="missedNumber">–</p>
+<p class="missed-sub">permits with no contractor named</p>
+</div>
+</div>
+
+<div class="postcard-trigger" id="postcardTrigger" hidden>
+<button class="btn btn-cta btn-full" id="showPostcard">Show me the postcard we'd send</button>
+</div>
+
+<div class="postcard-preview" id="postcardPreview" hidden></div>
+
+<div class="cta-strip" id="ctaStrip">
+<p class="cta-text">Get these every Saturday: <strong>Permit Watch $297/mo</strong></p>
+<a class="btn btn-cta" href="https://netclicks.ca/apply" target="_blank" rel="noopener">Apply for Permit Watch</a>
+<p class="cta-note">No contract. Cancel anytime. Built for builders who want first dibs on homeowner permits.</p>
+</div>
+</div>
+</section>
+
+<section class="section-block" aria-labelledby="howHeading">
+<div class="section">
+<h2 id="howHeading">How it works</h2>
+<div class="how-grid">
+<div class="how-card">
+<h3>1. Pick your zone</h3>
+<p>Calgary by quadrant or community, or Airdrie city-wide. We pull live from the City of Calgary open data (updated daily) and Airdrie's permit feed.</p>
+</div>
+<div class="how-card">
+<h3>2. Pick your trade</h3>
+<p>Framing, electrical, plumbing, HVAC, insulation, drywall, concrete, roofing, excavation, or GC. Each trade maps to the permit types that need you.</p>
+</div>
+<div class="how-card">
+<h3>3. See the leads</h3>
+<p>We count infill, townhome, multi-family and reno permits from the last 30 days. The ones with no contractor listed? Those are your homeowner leads.</p>
+</div>
+<div class="how-card">
+<h3>4. We mail for you</h3>
+<p>Permit Watch subscribers get a weekly postcard batch sent to every address. You show up at the kitchen table before the competition knows the permit exists.</p>
+</div>
+</div>
+</section>
+</main>
+<script src="assets/pref.js" defer></script>
+</body>
+</html>
