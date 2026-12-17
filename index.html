@@ -79,6 +79,11 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
 .govcard a{font-size:12.5px;color:var(--accent);text-decoration:none;font-weight:600}
 .lock{filter:blur(3px);user-select:none}
 .unlockbar{background:#101114;color:#fff;padding:10px 14px;border-radius:10px;margin:10px 0;font-size:14px}
+.stagetab{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-right:6px}
+.stagetab.dp{color:#1f5fd6;border:1px solid #1f5fd633;background:#1f5fd60f}
+.stagetab.lu{color:#7c3aed;border:1px solid #7c3aed33;background:#7c3aed0f}
+.stagetab.su{color:#0f766e;border:1px solid #0f766e33;background:#0f766e0f}
+.stagetab.bp{color:#b45309;border:1px solid #b4530933;background:#b453090f}
 </style>
 </head>
 <body>
@@ -94,14 +99,17 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
   </header>
 
   <div class="stats">
-    <div class="stat"><b id="sCount">–</b><span>open renovation permits over the threshold</span></div>
+    <div class="stat"><b id="sCount">–</b><span>permits in this view</span></div>
     <div class="stat"><b id="sValue">–</b><span>estimated work in those permits</span></div>
     <div class="stat"><b id="sMedian">–</b><span>typical job value</span></div>
     <div class="stat"><b id="sWeek">–</b><span>new in the last 7 days</span></div>
   </div>
 
   <div class="tabs" id="tabs">
-    <button data-v="leads" class="on">Open renovation leads</button>
+    <button data-v="early" class="on">Early stage</button>
+    <button data-v="suites">Suites</button>
+    <button data-v="freshnc">Fresh, no contractor</button>
+    <button data-v="leads">Open renovation leads</button>
     <button data-v="intel">Competitor activity</button>
     <button data-v="types">What people are pulling</button>
     <button data-v="gov">Government contracts</button>
@@ -115,9 +123,9 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
       <option value="0">Any value</option>
     </select>
     <select id="fDays">
-      <option value="30">Last 30 days</option>
-      <option value="90" selected>Last 90 days</option>
       <option value="14">Last 14 days</option>
+      <option value="30" selected>Last 30 days</option>
+      <option value="90">Last 90 days</option>
     </select>
     <select id="fClass">
       <option value="">All permit types</option>
@@ -126,12 +134,30 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
       <option value="multifamily">Multi-family and apartments</option>
       <option value="commercial">Commercial and institutional</option>
     </select>
+    <select id="fStage">
+      <option value="">All early-stage applications</option>
+      <option value="dp">Development permits</option>
+      <option value="lu">Land use (rezoning)</option>
+      <option value="su">Subdivision</option>
+    </select>
     <select id="fComm"><option value="">All communities</option></select>
   </div>
 
-  <div id="viewLeads" class="grid">
+  <div id="viewEarly" class="grid">
     <div id="map"></div>
     <div class="list" id="list"></div>
+  </div>
+  <div id="viewLeads" class="grid" hidden>
+    <div id="map2"></div>
+    <div class="list" id="list2"></div>
+  </div>
+  <div id="viewSuites" class="grid" hidden>
+    <div class="list" id="listSuites"></div>
+    <div class="bars" id="suitesBars"></div>
+  </div>
+  <div id="viewFreshnc" class="grid" hidden>
+    <div id="map3"></div>
+    <div class="list" id="list3"></div>
   </div>
   <div id="viewIntel" class="bars" hidden></div>
   <div id="viewTypes" class="bars" hidden></div>
@@ -147,19 +173,22 @@ select,input{background:var(--card);color:var(--ink);border:1px solid var(--line
   <div class="panel" id="letter" hidden></div>
   <div class="panel" id="portal" hidden></div>
 
-  <p class="note">Source: City of Calgary open data, Building Permits (c2es-76ed), refreshed by the City daily, usually a few days behind the application date. A blank contractor field does not always mean no contractor is hired. Outreach to these addresses is by postcard or door knock, not email or text. Built by NetClicks by Ari.</p>
+  <p class="note">Sources: City of Calgary open data — Building Permits (c2es-76ed), Development Permits (6933-unw5), Land Use Redesignation Applications (33vi-ew4s), refreshed by the City daily, usually a few days behind the application date. A blank contractor field does not always mean no contractor is hired. Subdivision applications are filed with the City's planning department and tracked through the same open data portal. Outreach to these addresses is by postcard or door knock, not email or text. Built by NetClicks by Ari.</p>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const API="https://data.calgary.ca/resource/c2es-76ed.json";
+const DPAPI="https://data.calgary.ca/resource/6933-unw5.json";
+const LUAPI="https://data.calgary.ca/resource/33vi-ew4s.json";
 const BIZ=/\b(LTD|INC|CORP|LP|ULC|HOMES|GROUP|CONSTRUCTION|BUILD|DEVELOP|PARTNERSHIP|LIMITED|COMPANY|RENOVAT|DESIGN|CONTRACT|PROPERT|ROOFING|ELECTRIC|PLUMB|MECHANICAL|SOLAR|\d{6,})/i;
+const SUITE=/\b(SECONDARY SUITE|BACKYARD SUITE|GARAGE SUITE|SUITE)\b/i;
 const $=id=>document.getElementById(id);
 const money=n=>n>=1e6?"$"+(n/1e6).toFixed(1)+"M":n>=1e3?"$"+Math.round(n/1e3)+"K":"$"+Math.round(n);
 const tidy=s=>(s||"").replace(/^\d+\s*-\s*/,"");
-let ALL=[],map,layer,view="leads";
+let ALL=[],DP=[],LU=[],SUB=[],map,map2,map3,layer,layer2,layer3,view="early";
 
-const lockAddr=r=>{const a=(r.originaladdress||"").toUpperCase();const m=a.match(/\b(ST|AV|AVE|DR|RD|CR|CRES|WY|WAY|BV|BLVD|PL|CL|CO|CT|GD|GR|HT|HL|LN|MR|PA|PT|RI|SQ|TC|TR|VW|WK|GA|GV|LD|ME|PR|RO|BA|CV|PZ|HE|MT|PK)\b\s*(NW|NE|SW|SE)?\s*$/);const tail=m?(m[1]+(m[2]?" "+m[2]:"")):"";return `<span class="lock">●●●● ●●●●●●●● ${tail}</span> · ${(r.communityname||"Calgary").toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}`};
+const lockAddr=r=>{const a=(r.originaladdress||r.address||"").toUpperCase();const m=a.match(/\b(ST|AV|AVE|DR|RD|CR|CRES|WY|WAY|BV|BLVD|PL|CL|CO|CT|GD|GR|HT|HL|LN|MR|PA|PT|RI|SQ|TC|TR|VW|WK|GA|GV|LD|ME|PR|RO|BA|CV|PZ|HE|MT|PK)\b\s*(NW|NE|SW|SE)?\s*$/);const tail=m?(m[1]+(m[2]?" "+m[2]:"")):"";return `<span class="lock">●●●● ●●●●●●●● ${tail}</span> · ${(r.communityname||r.com_nm||"Calgary").toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}`};
 const fuzz=v=>Math.round(parseFloat(v)*100)/100;
 const RESI=/Residential Improvement|Single Family|Semi-Detached|Rowhouse|Townhouse|Secondary Suite|Detached Garage|Duplex/i;
 const MULTI=/Multi-Family|Multi Residential|Multi Family|Apartment|Rowhouse|Townhouse|Semi-Detached/i;
@@ -175,27 +204,73 @@ const cls=r=>{
 };
 const isOpen=r=>!r.contractorname;
 const who=r=>!r.applicantname?"":BIZ.test(r.applicantname)?"Via designer":"Homeowner";
-const isHome=isOpen;
 const wantClass=()=>$("fClass")?$("fClass").value:"";
 const cost=r=>parseFloat(r.estprojectcost||0);
+const stageOf=r=>r._stage;
+const stagelabel=r=>{
+  if(r._stage==="dp")return `<span class="stagetab dp">DP</span>`;
+  if(r._stage==="lu")return `<span class="stagetab lu">Land use</span>`;
+  if(r._stage==="su")return `<span class="stagetab su">Subdivision</span>`;
+  return `<span class="stagetab bp">Building</span>`;
+};
+const whenOf=r=>r.applieddate?new Date(r.applieddate).getTime():0;
+const descOf=r=>r.description||r.job_dscrn||r.proposedusedescription||"";
+const addrOf=r=>r.originaladdress||r.address||r.posse_addr||"";
+const commOf=r=>r.communityname||r.com_nm||"Calgary";
+
+/* normalize each source into a common shape */
+function normBP(r){return{...r,_stage:"bp",_src:"building"}}
+function normDP(r){return{...r,_stage:"dp",_src:"dp",originaladdress:r.address,communityname:r.communityname,permitclass:r.category,workclass:r.proposedusedescription}}
+function normLU(r){return{...r,_stage:"lu",_src:"lu",originaladdress:r.address,communityname:"",permitclass:r.permittype,workclass:r.description}}
+function normSU(r){return{...r,_stage:"su",_src:"su",originaladdress:r.address,communityname:"",permitclass:"Subdivision",workclass:r.description}}
 
 async function load(){
   const since=new Date(Date.now()-90*864e5).toISOString().slice(0,10);
-  const q=`${API}?$limit=12000&$order=applieddate DESC&$where=applieddate>'${since}'`;
-  const r=await fetch(encodeURI(q));
-  ALL=await r.json();
+  const enc=u=>encodeURI(u).replace(/\$/g,"%24");
+  const qb=`${API}?$limit=12000&$order=applieddate DESC&$where=applieddate>'${since}'`;
+  const qd=`${DPAPI}?$limit=5000&$order=applieddate DESC&$where=applieddate>'${since}'`;
+  const ql=`${LUAPI}?$limit=2000&$order=applieddate DESC&$where=applieddate>'${since}'`;
+  const [rb,rd,rl]=await Promise.all([
+    fetch(enc(qb)).then(r=>r.json()).catch(()=>[]),
+    fetch(enc(qd)).then(r=>r.json()).catch(()=>[]),
+    fetch(enc(ql)).then(r=>r.json()).catch(()=>[])
+  ]);
+  ALL=(rb||[]).map(normBP);
+  DP=(rd||[]).map(normDP);
+  LU=(rl||[]).map(normLU);
+  SUB=[];
   const newest=ALL[0]?.applieddate?.slice(0,10);
-  $("fresh").textContent=`${ALL.length.toLocaleString()} permits loaded · newest ${newest}`;
+  const total=ALL.length+DP.length+LU.length+SUB.length;
+  $("fresh").textContent=`${total.toLocaleString()} records loaded · building newest ${newest}`;
   const comms=[...new Set(ALL.filter(isHome).map(r=>r.communityname).filter(Boolean))].sort();
   $("fComm").innerHTML='<option value="">All communities</option>'+comms.map(c=>`<option>${c}</option>`).join("");
   render();
 }
 
-function filtered(){
+function currentRows(){
+  if(view==="early"){
+    const min=0,days=+$("fDays").value,comm=$("fComm").value,stage=$("fStage").value;
+    const since=Date.now()-days*864e5;
+    const early=[...DP,...LU,...SUB];
+    return early
+      .filter(r=>whenOf(r)>=since&&(!comm||commOf(r)===comm)&&(!stage||r._stage===stage))
+      .sort((a,b)=>whenOf(b)-whenOf(a));
+  }
+  if(view==="suites"){
+    const min=+$("fMin").value,days=+$("fDays").value,comm=$("fComm").value;
+    const since=Date.now()-days*864e5;
+    const pool=[...ALL,...DP,...LU];
+    return pool.filter(r=>SUITE.test(descOf(r))&&cost(r)>=min&&whenOf(r)>=since&&(!comm||commOf(r)===comm)).sort((a,b)=>whenOf(b)-whenOf(a));
+  }
+  if(view==="freshnc"){
+    const since=Date.now()-14*864e5;
+    return ALL.filter(r=>isOpen(r)&&whenOf(r)>=since).sort((a,b)=>whenOf(b)-whenOf(a));
+  }
+  /* legacy tabs use the original filters */
   const min=+$("fMin").value, days=+$("fDays").value, comm=$("fComm").value;
   const since=Date.now()-days*864e5;
   const wc=wantClass();
-  return ALL.filter(r=>isHome(r)&&cost(r)>=min&&new Date(r.applieddate)>=since&&(!comm||r.communityname===comm)&&(!wc||cls(r)===wc));
+  return ALL.filter(r=>isHome(r)&&cost(r)>=min&&whenOf(r)>=since&&(!comm||r.communityname===comm)&&(!wc||cls(r)===wc));
 }
 
 function stats(rows){
@@ -203,36 +278,80 @@ function stats(rows){
   $("sCount").textContent=rows.length.toLocaleString();
   $("sValue").textContent=money(v.reduce((a,b)=>a+b,0));
   $("sMedian").textContent=v.length?money(v[Math.floor(v.length/2)]):"–";
-  $("sWeek").textContent=rows.filter(r=>new Date(r.applieddate)>=Date.now()-7*864e5).length;
+  $("sWeek").textContent=rows.filter(r=>whenOf(r)>=Date.now()-7*864e5).length;
 }
 
-function renderLeads(rows){
-  if(!map){
-    map=L.map("map",{scrollWheelZoom:false}).setView([51.045,-114.07],10);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(map);
-  }
-  if(layer)layer.remove();
-  layer=L.layerGroup().addTo(map);
+function ensureMap(id,key){
+  if(key==="m1"){if(!map){map=L.map(id,{scrollWheelZoom:false}).setView([51.045,-114.07],10);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(map)}return map}
+  if(key==="m2"){if(!map2){map2=L.map(id,{scrollWheelZoom:false}).setView([51.045,-114.07],10);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(map2)}return map2}
+  if(key==="m3"){if(!map3){map3=L.map(id,{scrollWheelZoom:false}).setView([51.045,-114.07],10);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(map3)}return map3}
+}
+
+function drawMap(rows,mapKey,layerKey,elId,listEl,color){
+  const m=ensureMap(elId,mapKey);
+  if(window[layerKey])window[layerKey].remove();
+  window[layerKey]=L.layerGroup().addTo(m);
   const pts=[];
-  rows.forEach((r,i)=>{
+  rows.forEach(r=>{
     const la=parseFloat(r.latitude),ln=parseFloat(r.longitude);
     if(!la||!ln)return;
-    const rad=Math.max(5,Math.min(16,Math.sqrt(cost(r))/60));
-    L.circleMarker([fuzz(la),fuzz(ln)],{radius:rad,color:"#c2410c",weight:1,fillOpacity:.45})
-      .bindPopup(`<b>${lockAddr(r)}</b><br>${tidy(r.permitclass)} · ${r.workclass||""}<br>${money(cost(r))} · applied ${r.applieddate.slice(0,10)}<br>${r.statuscurrent||""}`)
-      .addTo(layer);
+    const rad=Math.max(5,Math.min(16,Math.sqrt(Math.max(cost(r),1))/60));
+    L.circleMarker([fuzz(la),fuzz(ln)],{radius:rad,color:color||"#c2410c",weight:1,fillOpacity:.45})
+      .bindPopup(`<b>${lockAddr(r)}</b><br>${tidy(r.permitclass)} · ${descOf(r).slice(0,80)}<br>${r.statuscurrent||""}${cost(r)?" · "+money(cost(r)):""} · applied ${(r.applieddate||"").slice(0,10)}`)
+      .addTo(window[layerKey]);
     pts.push([la,ln]);
   });
-  if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:13});
-  $("list").innerHTML=rows.length?rows.slice(0,300).map(r=>`
-    <div class="row" data-i="${rows.indexOf(r)}" data-la="${r.latitude}" data-ln="${r.longitude}">
-      <div class="top"><span class="addr">${lockAddr(r)}</span><span class="cost">${money(cost(r))}</span></div>
-      <div class="meta">${who(r)?`<span class="tag h">${who(r)}</span>`:""}${tidy(r.permitclass)} · ${r.workclass||""} · ${r.communityname||""}</div>
-      <div class="meta">Applied ${r.applieddate.slice(0,10)} · ${r.statuscurrent||""}</div>
-    </div>`).join(""):'<div class="empty">No open renovation permits match these filters.</div>';
-  document.querySelectorAll(".row").forEach(el=>el.onclick=()=>{
-    const la=+el.dataset.la,ln=+el.dataset.ln; if(la&&ln)map.setView([la,ln],15);
+  if(pts.length)m.fitBounds(pts,{padding:[30,30],maxZoom:13});
+  listEl.innerHTML=rows.length?rows.slice(0,300).map((r,i)=>`
+    <div class="row" data-i="${i}" data-la="${r.latitude}" data-ln="${r.longitude}">
+      <div class="top"><span class="addr">${stagelabel(r)}${lockAddr(r)}</span><span class="cost">${cost(r)?money(cost(r)):""}</span></div>
+      <div class="meta">${tidy(r.permitclass)||""} · ${commOf(r)}</div>
+      <div class="meta">${descOf(r).slice(0,110)||""}</div>
+      <div class="meta">Applied ${(r.applieddate||"").slice(0,10)} · ${r.statuscurrent||""}</div>
+    </div>`).join(""):'<div class="empty">Nothing in this view right now. Try widening the date range.</div>';
+  listEl.querySelectorAll(".row").forEach(el=>el.onclick=()=>{
+    const la=+el.dataset.la,ln=+el.dataset.ln;if(la&&ln&&m)setView.bind(null,m)([la,ln]);
   });
+}
+function setView(m,c){m.setView(c,15)}
+
+function renderEarly(){
+  const rows=currentRows();
+  $("viewEarly").hidden=false;
+  drawMap(rows,"m1","layer","map",$("list"),"#1f5fd6");
+  setTimeout(()=>map.invalidateSize(),50);
+}
+
+function renderLeads(){
+  const rows=currentRows();
+  $("viewLeads").hidden=false;
+  drawMap(rows,"m2","layer2","map2",$("list2"),"#c2410c");
+  setTimeout(()=>map2&&map2.invalidateSize(),50);
+}
+
+function renderFresh(){
+  const rows=currentRows();
+  $("viewFreshnc").hidden=false;
+  drawMap(rows,"m3","layer3","map3",$("list3"),"#b45309");
+  setTimeout(()=>map3&&map3.invalidateSize(),50);
+}
+
+function renderSuites(){
+  const rows=currentRows();
+  $("viewSuites").hidden=false;
+  $("listSuites").classList.add("list");
+  $("listSuites").innerHTML=rows.length?rows.slice(0,300).map((r,i)=>`
+    <div class="row" data-i="${i}">
+      <div class="top"><span class="addr">${lockAddr(r)}</span><span class="cost">${cost(r)?money(cost(r)):""}</span></div>
+      <div class="meta">${tidy(r.permitclass)||""} · ${commOf(r)}</div>
+      <div class="meta">${descOf(r).slice(0,110)||""}</div>
+      <div class="meta">Applied ${(r.applieddate||"").slice(0,10)} · ${r.statuscurrent||""}</div>
+    </div>`).join(""):'<div class="empty">No suite applications in this window yet. Suites show up as Secondary Suite, Backyard Suite or Garage Suite in the permit description.</div>';
+  const c={};rows.forEach(r=>{const d=descOf(r).toUpperCase();
+    const k=/SECONDARY SUITE/.test(d)?"Secondary suite":/BACKYARD SUITE/.test(d)?"Backyard suite":/GARAGE SUITE/.test(d)?"Garage suite":"Other suite mention";
+    c[k]=(c[k]||0)+1});
+  const ent=Object.entries(c).sort((a,b)=>b[1]-a[1]);
+  $("suitesBars").innerHTML=bars("Suite applications by kind",ent);
 }
 
 function bars(title,entries,fmt){
@@ -243,11 +362,11 @@ function bars(title,entries,fmt){
 
 function renderIntel(){
   const days=+$("fDays").value, since=Date.now()-days*864e5;
-  const rows=ALL.filter(r=>r.contractorname&&new Date(r.applieddate)>=since);
+  const rows=ALL.filter(r=>r.contractorname&&whenOf(r)>=since);
   const newHomes=rows.filter(r=>/Single Family House|Semi-Detached|Rowhouse|Townhouse/i.test(r.permitclass||"")&&r.workclassgroup==="New");
   const by={};newHomes.forEach(r=>{by[r.contractorname]=(by[r.contractorname]||0)+1});
   const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,12);
-  const demo=ALL.filter(r=>r.workclassgroup==="Demolition"&&new Date(r.applieddate)>=since);
+  const demo=ALL.filter(r=>r.workclassgroup==="Demolition"&&whenOf(r)>=since);
   const dc={};demo.forEach(r=>{const c=r.communityname||"Unknown";dc[c]=(dc[c]||0)+1});
   const topD=Object.entries(dc).sort((a,b)=>b[1]-a[1]).slice(0,10);
   $("viewIntel").innerHTML=bars(`New home permits by builder, last ${days} days`,top)+
@@ -263,10 +382,15 @@ function renderTypes(rows){
 }
 
 function render(){
-  const rows=filtered();stats(rows);
-  $("viewLeads").hidden=view!=="leads";$("viewIntel").hidden=view!=="intel";$("viewTypes").hidden=view!=="types";$("viewGov").hidden=view!=="gov";
-  $("fMin").style.display=view==="intel"?"none":"";$("fComm").style.display=view==="intel"?"none":"";
-  if(view==="leads"){renderLeads(rows);setTimeout(()=>map.invalidateSize(),50)}
+  ["viewEarly","viewLeads","viewSuites","viewFreshnc","viewIntel","viewTypes","viewGov"].forEach(id=>$(id).hidden=true);
+  $("fMin").style.display=(view==="early")?"none":"";
+  $("fClass").style.display=(view==="early"||view==="suites"||view==="freshnc")?"none":"";
+  $("fStage").style.display=(view==="early")?"":"none";
+  const rows=currentRows();stats(rows);
+  if(view==="early")renderEarly();
+  if(view==="suites")renderSuites();
+  if(view==="freshnc")renderFresh();
+  if(view==="leads")renderLeads();
   if(view==="intel")renderIntel();
   if(view==="types")renderTypes(rows);
   if(view==="gov")renderGov();
@@ -274,7 +398,7 @@ function render(){
 
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));view=b.dataset.v;render()};
-["fMin","fDays","fComm","fClass"].forEach(id=>$(id).onchange=render);
+["fMin","fDays","fComm","fClass","fStage"].forEach(id=>{if($(id))$(id).onchange=render});
 
 /* detail, letter, export, portal: every address goes through lockAddr */
 const KEYQ=new URLSearchParams(location.search);
@@ -286,22 +410,23 @@ const T0=Date.now();
 if(/[#?&]/.test(location.href)||location.hash)ping("Portal opened · batch "+BATCH+" · "+location.hash.replace("#",""));
 setInterval(()=>{if(document.visibilityState==="visible")ping("Still reading · batch "+BATCH+" · "+Math.round((Date.now()-T0)/1000)+"s")},120000);
 addEventListener("pagehide",()=>{try{navigator.sendBeacon(NT,"Left portal after "+Math.round((Date.now()-T0)/1000)+"s · batch "+BATCH)}catch(e){}});
-const realAddr=r=>(r.originaladdress||"").toUpperCase();
+const realAddr=r=>(addrOf(r)).toUpperCase();
 const addrCell=r=>SIGNED()?realAddr(r):lockAddr(r);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const activeRows=()=>currentRows();
 
 function openDrawer(r){
   const d=$("drawer");d.hidden=false;
   d.innerHTML=`<h2>${addrCell(r)}</h2>
-   <p class="k">${esc(r.communityname||"Calgary")} · permit ${esc(r.permitnum||"")}</p>
+   <p class="k">${esc(commOf(r))} · permit ${esc(r.permitnum||r.xtrnl_file_no||"")}</p>
    <div class="dl">
-     <div>Estimated work</div><div><b>${money(cost(r))}</b></div>
+     <div>Estimated work</div><div><b>${cost(r)?money(cost(r)):"Not stated"}</b></div>
      <div>Permit class</div><div>${esc(tidy(r.permitclass))}</div>
-     <div>Work</div><div>${esc(r.workclass||"")} ${esc(r.workclassgroup||"")}</div>
+     <div>Work</div><div>${esc(descOf(r)).slice(0,160)}</div>
      <div>Applied</div><div>${esc((r.applieddate||"").slice(0,10))}</div>
-     <div>Status</div><div>${esc(r.statuscurrent||"")}</div>
-     <div>Filed by</div><div>${who(r)||"No applicant on record"}</div>
-     <div>Contractor field</div><div>Blank</div>
+     <div>Status</div><div>${esc(r.statuscurrent||r.job_sta_lng_dscrn||"")}</div>
+     <div>Filed by</div><div>${who(r)||esc(r.applicant||"No applicant on record")}</div>
+     <div>Contractor field</div><div>${r._src==="building"?"Blank":"n/a (early-stage)"}</div>
    </div>
    <p class="note" style="margin:0">${SIGNED()?"Address unlocked for postcarding.":"The full street address stays hidden until the Client Acquisition agreement is signed. The map pin is approximate to about 1 km."}</p>
    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
@@ -337,9 +462,9 @@ function makeLetter(r){
        <div class="stamp">postage</div>
        <div class="addr">
          <span>${masked?"Homeowner":"<b>"+esc(realAddr(r))+"</b>"}</span>
-         <span>${esc(r.communityname||"Calgary")}</span>
+         <span>${esc(commOf(r))}</span>
          <i></i><i></i><i></i>
-         <span style="margin-top:6px;font-size:9px">Permit ${esc(r.permitnum||"")} · ${esc((r.applieddate||"").slice(0,10))}</span>
+         <span style="margin-top:6px;font-size:9px">Permit ${esc(r.permitnum||r.xtrnl_file_no||"")} · ${esc((r.applieddate||"").slice(0,10))}</span>
        </div>
      </div>
    </div>
@@ -361,9 +486,9 @@ function renderGov(){
 }
 
 function csv(){
-  const rows=filtered();
-  const head=["permitnum","address","community","permitclass","workclass","estprojectcost","applieddate","status","contractor"];
-  const line=r=>[r.permitnum||"",SIGNED()?realAddr(r):"MASKED",r.communityname||"",tidy(r.permitclass),r.workclass||"",Math.round(cost(r)),(r.applieddate||"").slice(0,10),r.statuscurrent||"","blank"]
+  const rows=activeRows();
+  const head=["permitnum","stage","address","community","permitclass","workclass","estprojectcost","applieddate","status","contractor","source"];
+  const line=r=>[r.permitnum||r.xtrnl_file_no||"",r._stage||"bp",SIGNED()?realAddr(r):"MASKED",commOf(r),tidy(r.permitclass),descOf(r),Math.round(cost(r))||"",(r.applieddate||"").slice(0,10),r.statuscurrent||r.job_sta_lng_dscrn||"",r._src==="building"?(r.contractorname||"blank"):"n/a",r._src||"building"]
     .map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",");
   return [head.join(",")].concat(rows.map(line)).join("\n");
 }
@@ -373,21 +498,28 @@ $("tExport").onclick=()=>{
   a.href=URL.createObjectURL(blob);a.download="permit-watch-SB-001-masked.csv";a.click();
   $("tState").textContent=SIGNED()?"Exported with full addresses.":"Exported masked. No street address in the file.";
 };
-$("tLetter").onclick=()=>{const rows=filtered();if(rows[0])makeLetter(rows[0])};
+$("tLetter").onclick=()=>{const rows=activeRows();if(rows[0])makeLetter(rows[0])};
 $("tPortal").onclick=()=>{
-  const all=filtered(),rows=all.slice(0,60);
+  const all=activeRows(),rows=all.slice(0,60);
   const p=$("portal");p.hidden=false;
   p.innerHTML=`<h2>Steve's portal · batch SB-001</h2>
    <p class="k">Live permits in this batch. Each card carries this batch code and its own QR. Scans log here.</p>
    <div class="dl"><div>Permits in batch</div><div><b>${all.length}</b></div>
    <div>Cards mailed</div><div>0</div><div>Scan logging</div><div><b>live</b> (notifies your phone)</div></div>
-   <div class="plist">${rows.map(r=>`<div><span>${addrCell(r)}</span><span>${money(cost(r))}</span></div>`).join("")||'<div>No permits match the filters.</div>'}</div>
+   <div class="plist">${rows.map(r=>`<div><span>${addrCell(r)}</span><span>${cost(r)?money(cost(r)):""}</span></div>`).join("")||'<div>No permits match the filters.</div>'}</div>
    <p class="note">Addresses stay masked in the portal until the agreement is signed. Send Steve this link with ?k=blumer-signed only after he signs, and every portal visit pings your phone.</p>`;
   p.scrollIntoView({behavior:"smooth",block:"nearest"});
 };
-document.getElementById("list").addEventListener("click",e=>{
-  const el=e.target.closest(".row");if(!el)return;
-  const r=filtered()[+el.dataset.i];if(r)openDrawer(r);
+[["list","early"],["list2","leads"],["list3","freshnc"]].forEach(([id])=>{
+  const el=document.getElementById(id);if(!el)return;
+  el.addEventListener("click",e=>{
+    const t=e.target.closest(".row");if(!t)return;
+    const r=activeRows()[+t.dataset.i];if(r)openDrawer(r);
+  });
+});
+$("listSuites").addEventListener("click",e=>{
+  const t=e.target.closest(".row");if(!t)return;
+  const r=activeRows()[+t.dataset.i];if(r)openDrawer(r);
 });
 load().catch(e=>{$("fresh").textContent="Could not reach the City's data right now.";console.error(e)});
 </script>
