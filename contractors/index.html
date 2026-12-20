@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Permit Watch for contractors · NetClicks</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#16181d;--dim:#6a6f78;--line:#e4e2da;--accent:#1f5fd6;--warm:#c2410c;--ok:#15803d}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a20;--ink:#f1f1ed;--dim:#9aa0a9;--line:#272b33;--accent:#7ea2ff;--warm:#fb923c;--ok:#4ade80}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:-.01em;text-decoration:none;color:var(--ink);font-size:15px}
+.brand span{color:var(--dim);font-weight:400}
+.top nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px}
+.top nav a{color:var(--dim);text-decoration:none}
+.top nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 18px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn:hover{opacity:.9}
+.btn.line{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.line:hover{border-color:var(--ink);opacity:1}
+.hero{padding:64px 0 48px}
+.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;margin:0 0 12px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-.035em;margin:0;max-width:840px}
+h1 em{font-style:normal;color:var(--warm)}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--dim);max-width:690px;margin:22px 0 0;line-height:1.55}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.hero-note{font-size:13px;color:var(--dim);margin-top:14px}
+.statband{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 0;padding-bottom:48px;border-bottom:1px solid var(--line)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stat b{display:block;font-size:28px;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:12.5px;color:var(--dim);margin-top:4px}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.sec-head{max-width:720px;margin-bottom:28px}
+.sec-head h2{font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.025em;margin:0 0 10px}
+.sec-head p{color:var(--dim);margin:0;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card .k{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:12px}
+.card h3{font-size:19px;letter-spacing:-.015em;line-height:1.25;margin:0 0 8px}
+.card p{color:var(--dim);font-size:14px;margin:0;line-height:1.58}
+.steps{counter-reset:step;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;position:relative}
+.step:before{counter-increment:step;content:counter(step);position:absolute;right:18px;top:14px;font-size:32px;font-weight:700;color:var(--line);line-height:1}
+.step h3{margin:0 0 8px;font-size:18px;letter-spacing:-.01em}
+.step p{margin:0;color:var(--dim);font-size:14px;max-width:92%}
+.trades{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.trade{font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;color:var(--dim)}
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.panel h3{margin:0 0 10px;font-size:19px;letter-spacing:-.015em}
+.panel p{margin:0 0 12px;color:var(--dim);font-size:14px}
+.panel p:last-child{margin-bottom:0}
+ul.checks{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:9px;font-size:14px}
+ul.checks li{padding-left:22px;position:relative;color:var(--ink)}
+ul.checks li:before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:16px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-weight:600}
+td:last-child{text-align:right;white-space:nowrap;color:var(--dim)}
+.cover-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cover{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.cover b{display:block;font-size:14px;margin-bottom:3px}
+.cover span{font-size:12.5px;color:var(--dim);display:block}
+.cover a{font-size:12.5px;display:inline-block;margin-top:8px;text-decoration:none;font-weight:600}
+.price-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch}
+.price{background:var(--ink);color:var(--bg);border-radius:20px;padding:30px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.price .eyebrow{color:color-mix(in srgb,var(--bg) 62%,transparent)}
+.price .amount{font-size:clamp(36px,6vw,54px);line-height:1;letter-spacing:-.04em;font-weight:700;margin:0}
+.price .amount small{font-size:.42em;letter-spacing:0;font-weight:500;color:color-mix(in srgb,var(--bg) 68%,transparent);vertical-align:middle}
+.price p{margin:8px 0 0;font-size:14px;line-height:1.55;color:color-mix(in srgb,var(--bg) 78%,transparent)}
+.price .pill{display:inline-block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;border:1px solid color-mix(in srgb,var(--bg) 22%,transparent);border-radius:999px;padding:5px 10px;margin-bottom:16px}
+.guarantee{border:1px solid color-mix(in srgb,var(--ink) 12%,var(--line));border-radius:18px;padding:24px;background:var(--card);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.guarantee h3{margin:0 0 10px;font-size:20px;letter-spacing:-.015em}
+.guarantee p{margin:0;font-size:14.5px;line-height:1.65}
+.guarantee .fine{font-size:12.5px;color:var(--dim);margin-top:12px}
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.qa{border-top:1px solid var(--line);padding:18px 0}
+.qa h3{font-size:15.5px;margin:0 0 6px;letter-spacing:-.005em}
+.qa p{font-size:14px;color:var(--dim);margin:0;line-height:1.6}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
+.cta h2{margin:0 0 6px;font-size:clamp(24px,3.5vw,32px);letter-spacing:-.025em;line-height:1.12}
+.cta p{margin:0;color:var(--dim);font-size:14px;max-width:560px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+footer{padding:30px 0 44px;font-size:12.5px;color:var(--dim);line-height:1.65}
+footer a{color:var(--dim)}
+footer .row{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start}
+footer .sources{max-width:760px}
+@media(max-width:900px){.statband{grid-template-columns:repeat(2,1fr)}.cards,.steps,.split,.price-wrap,.faq{grid-template-columns:1fr}}
+@media(max-width:620px){.wrap{padding:0 16px}.hero{padding:42px 0 34px}.top{padding:16px 0}.top nav{display:none}section{padding:42px 0}.statband{padding-bottom:34px}.stat b{font-size:24px}.cover-list{grid-template-columns:1fr}.cta{padding:22px}.actions{width:100%}.actions .btn{flex:1}.card,.step,.panel,.cover{padding:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../index.html">Permit Watch <span>by NetClicks</span></a>
+    <nav aria-label="Page sections">
+      <a href="#how">How it works</a>
+      <a href="#coverage">Coverage</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#questions">Questions</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" style="border-bottom:0;padding-bottom:0">
+      <p class="eyebrow">Permit Watch for contractors</p>
+      <h1>See the permit before the job is <em>bid.</em></h1>
+      <p class="lede">Homeowners and owners file building permits before they pick a contractor. Permit Watch pulls those public records from city and county open data feeds, so your crew can reach the owner while the job is still open.</p>
+      <div class="hero-cta">
+        <a class="btn" href="mailto:netclicksbyari@gmail.com?subject=Permit%20Watch%20for%20contractors">Talk to Ari about Permit Watch</a>
+        <a class="btn line" href="../index.html">See the Calgary demo</a>
+      </div>
+      <p class="hero-note">One account for the office and the field. Built for builders, renovators, and trade crews.</p>
+    </section>
+
+    <div class="statband" aria-label="Verified coverage">
+      <div class="stat"><b>84</b><span>live open permit sources verified</span></div>
+      <div class="stat"><b>46</b><span>US jurisdictions (45 states plus DC)</span></div>
+      <div class="stat"><b>7</b><span>Canadian provinces with a verified feed</span></div>
+      <div class="stat"><b>84/84</b><span>sources passed the live test on 2026-12-20</span></div>
+    </div>
+
+    <section id="how">
+      <div class="sec-head">
+        <p class="eyebrow">How it works</p>
+        <h2>A permit is a signal, not a promise.</h2>
+        <p>Some owners already have a builder. Some do not. Permit Watch sorts the public record so you can spend time on the ones worth a call.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Pick your trades and area</h3>
+          <p>Tell us what your crews build or fix and where they travel. You see permits that fit that work, not every filing in the city.</p>
+        </div>
+        <div class="step">
+          <h3>We pull the public record</h3>
+          <p>Permit Watch reads the city or county open data feed directly. Freshness varies by city, and every feed carries its own update note.</p>
+        </div>
+        <div class="step">
+          <h3>You get the open ones first</h3>
+          <p>Residential, multi-family, townhome, and commercial permits show up with the address masked until the agreement is signed.</p>
+        </div>
+        <div class="step">
+          <h3>Your team works the lead</h3>
+          <p>First contact within 24 hours and two touches each. Log every contact, outcome, and closed job in the platform so the numbers stay honest.</p>
+        </div>
+      </div>
+      <div class="trades" aria-label="Trades">
+        <span class="trade">Custom home builders</span>
+        <span class="trade">Renovation contractors</span>
+        <span class="trade">Townhome and infill builders</span>
+        <span class="trade">Roofing</span>
+        <span class="trade">Electrical</span>
+        <span class="trade">Plumbing and HVAC</span>
+        <span class="trade">Concrete and framing crews</span>
+      </div>
+    </section>
+
+    <section id="multi">
+      <div class="split">
+        <div>
+          <p class="eyebrow">More than one contractor</p>
+          <h2 style="font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.025em;margin:0 0 12px">Built for the whole bench.</h2>
+          <p style="color:var(--dim);margin:0 0 8px;max-width:620px">A building company is rarely one crew. Permit Watch is designed for multiple contractors, trades, and service areas under one account, so the office sees the full pipeline while each lead owner sees what they can actually close.</p>
+          <ul class="checks">
+            <li>Separate lead views for each trade or crew</li>
+            <li>One shared record of contact attempts and outcomes</li>
+            <li>Filter by permit type, value, stage, and neighbourhood</li>
+            <li>Masked address list unlocks for your account after signature</li>
+            <li>CSV export for the office, with the same lead log</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">What counts as a lead</p>
+          <h3>A real buyer who needs what you sell, not a name on a list.</h3>
+          <p>Permit Watch is not a list of every address in the city. It starts with a filed permit and narrows to the work you do. A permit is still a signal: confirm the owner has not hired someone, then earn the conversation.</p>
+          <p>Nothing is sent to a homeowner on your behalf. Your crew makes the contact and records what happened.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="coverage">
+      <div class="sec-head">
+        <p class="eyebrow">Coverage</p>
+        <h2>Live feeds, checked one by one.</h2>
+        <p>We tested every endpoint on 2026-12-20. All 84 returned HTTP 200 with live rows. Thirteen are flagged stale, partial-year, planning-only, or snapshot feeds and are not used for live lead claims.</p>
+      </div>
+      <div class="cover-list">
+        <div class="cover">
+          <b>Calgary, Alberta</b>
+          <span>Building Permits, Development Permits, Land Use Redesignation, and Subdivision applications.</span>
+          <a href="https://data.calgary.ca/d/c2es-76ed" target="_blank" rel="noopener">City of Calgary open data</a>
+        </div>
+        <div class="cover">
+          <b>New York City</b>
+          <span>DOB Permit Issuance. More than 3.9 million rows in the live dataset.</span>
+          <a href="https://data.cityofnewyork.us/d/ipu4-2q9a" target="_blank" rel="noopener">NYC Open Data</a>
+        </div>
+        <div class="cover">
+          <b>Austin, Texas</b>
+          <span>Issued construction permits with address, permit type, issue date, and job valuation.</span>
+          <a href="https://datahub.austintexas.gov/d/3syk-w9eu" target="_blank" rel="noopener">Austin Open Data</a>
+        </div>
+        <div class="cover">
+          <b>Toronto, Ontario</b>
+          <span>Active building permits from the city datastore, with permit type and issue date.</span>
+          <a href="https://open.toronto.ca/dataset/building-permits-active-permits/" target="_blank" rel="noopener">Toronto Open Data</a>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3 style="font-size:15.5px">Known gaps as of 2026-12-20</h3>
+        <p>No verified open permit feed yet in Alaska, Indiana, Iowa, Oklahoma, or West Virginia. In Canada, no verified feed yet in Saskatchewan, Prince Edward Island, Newfoundland and Labrador, Yukon, Northwest Territories, or Nunavut. Coverage is city and county based in many states, so check your metro before signing.</p>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="sec-head">
+        <p class="eyebrow">Pricing</p>
+        <h2>Pay for results, not for a list.</h2>
+        <p>One setup fee. One share of what you close. The setup fee comes back if you do not make it back in 90 days.</p>
+      </div>
+      <div class="price-wrap">
+        <div class="price">
+          <div>
+            <span class="pill">The platform</span>
+            <p class="amount">$1,500 <small>setup</small></p>
+            <p class="amount">7.5% <small>of closed leads</small></p>
+          </div>
+          <div>
+            <p>Your site, lead capture, follow-up automation, and tracking. 7.5% of every lead inside the platform that you close. Not every lead we send. Every lead, contact attempt, outcome, and revenue recorded.</p>
+          </div>
+        </div>
+        <div class="guarantee">
+          <div>
+            <p class="eyebrow">The guarantee</p>
+            <h3>Work the leads. Make it back in 90 days. Or get the setup fee back.</h3>
+            <p>Work every lead the way the platform records it. First contact within 24 hours and two touches each. If you have not made back the $1,500 within 90 days, you get the $1,500 back. Paid leads stay paid; the refund covers setup only. No loopholes. No fine print.</p>
+          </div>
+          <p class="fine">$1,500 setup fee refunded if you don't recoup it in 90 days. We only earn on leads you actually close.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="questions">
+      <div class="sec-head">
+        <p class="eyebrow">Questions</p>
+        <h2>Before you start.</h2>
+      </div>
+      <div class="faq">
+        <div class="qa">
+          <h3>Is every permit a lead?</h3>
+          <p>No. A permit is a signal that work is planned or approved. Some owners already have a contractor. The open permits, where the contractor field is blank or the project is early, are the ones worth a call.</p>
+        </div>
+        <div class="qa">
+          <h3>Do I get exact addresses?</h3>
+          <p>Addresses are masked in the preview and unlock for your account once the Client Acquisition agreement is signed. The underlying permit records are public open data.</p>
+        </div>
+        <div class="qa">
+          <h3>How fresh is the data?</h3>
+          <p>Each feed updates on its own schedule. The source inventory records the last update and flags any feed that has gone stale. We do not put stale feeds in front of your crew as live leads.</p>
+        </div>
+        <div class="qa">
+          <h3>What counts as a closed lead?</h3>
+          <p>A lead inside the platform that turns into signed work for your company. You record the outcome and revenue in the dashboard. The 7.5% applies to closed leads recorded there, not to every name you call.</p>
+        </div>
+        <div class="qa">
+          <h3>Can several crews use one account?</h3>
+          <p>Yes. The multi-contractor setup is built for more than one trade, crew, or service area. Each lead owner sees the permits that match their work while the office keeps one record.</p>
+        </div>
+        <div class="qa">
+          <h3>What if I do not make back the $1,500?</h3>
+          <p>Follow the guarantee: first contact within 24 hours and two touches each, recorded in the platform. If you have not made back the $1,500 within 90 days, you get the $1,500 back. Paid leads stay paid; the refund covers setup only.</p>
+        </div>
+      </div>
+    </section>
+
+    <section style="border-bottom:0;padding-bottom:20px">
+      <div class="cta">
+        <div>
+          <h2>Tell us your trades and your city.</h2>
+          <p>We will tell you what open permits are live there, what is missing, and whether Permit Watch fits. Nothing is ordered or billed until you approve it in writing.</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="mailto:netclicksbyari@gmail.com?subject=Permit%20Watch%20for%20contractors">Email Ari</a>
+          <a class="btn line" href="../calculator.html">Estimate your area</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="row">
+      <div class="sources">
+        <b>Sources:</b> City of Calgary Building Permits (<a href="https://data.calgary.ca/d/c2es-76ed" target="_blank" rel="noopener">c2es-76ed</a>), Development Permits (<a href="https://data.calgary.ca/d/6933-unw5" target="_blank" rel="noopener">6933-unw5</a>), Land Use Redesignation (<a href="https://data.calgary.ca/d/33vi-ew4s" target="_blank" rel="noopener">33vi-ew4s</a>); NYC DOB Permit Issuance (<a href="https://data.cityofnewyork.us/d/ipu4-2q9a" target="_blank" rel="noopener">ipu4-2q9a</a>); Austin Issued Construction Permits (<a href="https://datahub.austintexas.gov/d/3syk-w9eu" target="_blank" rel="noopener">3syk-w9eu</a>); Toronto Active Building Permits (<a href="https://open.toronto.ca/dataset/building-permits-active-permits/" target="_blank" rel="noopener">open.toronto.ca</a>). Coverage counts come from a live endpoint test on 2026-12-20: 84 sources returned HTTP 200; 13 are flagged stale, partial-year, planning-only, or snapshot. Permit data is public, but a filed permit does not guarantee a job is available. Built by NetClicks by Ari.
+      </div>
+      <div>
+        <a href="../index.html">Calgary demo</a><br>
+        <a href="../calculator.html">Lead calculator</a><br>
+        <a href="mailto:netclicksbyari@gmail.com">netclicksbyari@gmail.com</a>
+      </div>
+    </div>
+    <p style="margin-top:18px">Draft product page for review. Nothing is sent or ordered without your approval.</p>
+  </footer>
+</div>
+</body>
+</html>
