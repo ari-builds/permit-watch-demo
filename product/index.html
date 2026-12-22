@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permit Watch - Permit Leads for Contractors</title>
+<meta name="description" content="Permit Watch delivers weekly building and demolition permit leads to residential contractors and trades. $1,500 setup plus 7.5 percent of closed leads.">
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; padding: 0; color: #1a1a1a; line-height: 1.5; }
+  .container { max-width: 800px; margin: 0 auto; padding: 24px 16px; }
+  header { border-bottom: 1px solid #ddd; padding-bottom: 16px; margin-bottom: 24px; }
+  h1 { font-size: 26px; margin: 0 0 8px 0; }
+  .tagline { color: #555; font-size: 15px; }
+  .draft-badge { display: inline-block; background: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 4px 10px; border-radius: 4px; font-size: 13px; margin-bottom: 16px; }
+  h2 { font-size: 19px; margin-top: 26px; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+  p { margin: 0 0 14px 0; font-size: 15px; }
+  ul { margin: 8px 0 14px 0; padding-left: 22px; }
+  li { margin-bottom: 6px; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px 0; font-size: 14px; }
+  th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f5f5f5; }
+  .price { font-size: 20px; font-weight: bold; margin: 10px 0; }
+  .price span { font-weight: normal; font-size: 14px; color: #555; }
+  .cta { display: inline-block; background: #0b5ed6; color: #fff; padding: 12px 20px; text-decoration: none; border-radius: 6px; font-weight: bold; margin-top: 10px; }
+  .cta:hover { background: #0a53be; }
+  .note { background: #f8f9fa; border: 1px solid #ddd; padding: 14px; border-radius: 6px; margin-top: 20px; font-size: 14px; color: #333; }
+  .note b { color: #1a1a1a; }
+  .unverified { background: #fdf3f3; border: 1px solid #e0b0b0; padding: 14px; border-radius: 6px; margin-top: 20px; font-size: 14px; color: #660000; }
+  .unverified b { color: #660000; }
+  footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid #ddd; font-size: 13px; color: #666; }
+  .approval { margin-top: 20px; padding: 14px; background: #f1f8ff; border: 1px solid #bddcff; border-radius: 6px; }
+  .strength { background: #f1f8ff; border: 1px solid #bddcff; padding: 14px; border-radius: 6px; margin-bottom: 12px; }
+  .strength b { color: #1a1a1a; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="draft-badge">Pending approval - nothing is sent or ordered without your written approval</span>
+    <h1>Permit Watch</h1>
+    <div class="tagline">New building and demolition permit leads, delivered weekly, for residential contractors and trades.</div>
+  </header>
+
+  <h2>What it is</h2>
+  <p>Permit Watch monitors open permit data from city and county portals and turns new building, demolition and trade permits into leads. Each lead includes the permit address, type, value, issue date, and applicant or contractor name where the portal provides it. Leads are delivered weekly by area and trade so contractors can reach property owners early, before the project goes out to bid.</p>
+
+  <h2>Who it is for</h2>
+  <p>This is a multi-contractor product. Multiple contractors can buy leads in the same area and trade. Leads are distributed to subscribing contractors based on the coverage area and trade they sign up for, so no territory is sold to just one company. Our first pilot contractor is live and receiving weekly leads. That pilot is the first client, not the only one.</p>
+
+  <h2>Where the data comes from</h2>
+  <p>We pull from open permit portals run by cities and counties (Socrata, ArcGIS Hub, CKAN and OpenDataSoft). Every endpoint listed below was tested live and returned HTTP 200. Counts and update dates are portal-reported at test time.</p>
+  <table>
+    <thead>
+      <tr><th>Area</th><th>Source (portal)</th><th>Records</th><th>Last update evidence</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Calgary, AB</td><td><a href="https://data.calgary.ca/Business-and-Economic-Activity/Building-Permits/c2es-76ed">Calgary building permits</a></td><td>505,971</td><td>Rows updated 2026-12-19 (data.calgary.ca/resource/c2es-76ed.json)</td></tr>
+      <tr><td>New York City, NY</td><td><a href="https://data.cityofnewyork.us/Housing-Development/DOB-Permit-Issuance/ipu4-2q9a">NYC DOB permit issuance</a></td><td>3,991,869</td><td>Rows updated 2026-12-19 (data.cityofnewyork.us/resource/ipu4-2q9a.json)</td></tr>
+      <tr><td>Austin, TX</td><td><a href="https://datahub.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu">Austin issued construction permits</a></td><td>2,390,823</td><td>Rows updated 2026-12-19 (datahub.austintexas.gov/resource/3syk-w9eu.json)</td></tr>
+      <tr><td>Toronto, ON</td><td><a href="https://open.toronto.ca/dataset/building-permits-active-permits/">Toronto active building permits</a></td><td>178,860</td><td>Datastore resource/package updated 2026-12-21 (ckan0.cf.opendata.inter.prod-toronto.ca)</td></tr>
+      <tr><td>Montreal, QC</td><td><a href="https://donnees.montreal.ca/api/3/action/datastore_search?resource_id=5232a72d-235a-48eb-ae20-bb9d501300ad&limit=2">Montreal construction/demolition permits API</a></td><td>565,488</td><td>Dataset updated 2026-12-17 (donnees.montreal.ca API)</td></tr>
+      <tr><td>Edmonton, AB</td><td><a href="https://data.edmonton.ca/Urban-Planning-Economy/General-Building-Permits/24uj-dj8v">Edmonton general building permits</a></td><td>250,234</td><td>Rows updated 2026-12-19 (data.edmonton.ca/resource/24uj-dj8v.json)</td></tr>
+      <tr><td>Seattle, WA</td><td><a href="https://cos-data.seattle.gov/Built-Environment/Building-Permits/76t5-zqzr">Seattle building permits</a></td><td>194,950</td><td>Daily; rows updated 2026-12-19 (cos-data.seattle.gov/resource/76t5-zqzr.json)</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><b>Coverage:</b> 84 working open permit endpoints across 46 US jurisdictions (45 states plus DC) and 7 Canadian provinces (Alberta, British Columbia, Manitoba, New Brunswick, Nova Scotia, Ontario, Quebec). Each endpoint tested live and returned HTTP 200 on 2026-12-20. Full register of tested endpoints: https://raw.githubusercontent.com/ari-builds/permit-watch-demo/main/fetchers/sources.json</p>
+
+  <div class="unverified"><b>UNVERIFIED - our research, not confirmed on a public portal page:</b> we found no verified open permit feed yet for Alaska, Indiana, Iowa, Oklahoma or West Virginia, or for Saskatchewan, PEI, Newfoundland and Labrador, Yukon, Northwest Territories or Nunavut. We add a jurisdiction as soon as a working public feed appears.</div>
+
+  <h2>How it works</h2>
+  <ul>
+    <li>Contractor picks a coverage area (city or county) and one or more trades.</li>
+    <li>Permit Watch pulls new permits weekly from open data portals.</li>
+    <li>Leads are delivered to subscribing contractors with permit details and source link.</li>
+    <li>Contractor reaches out to the property owner or applicant.</li>
+    <li>Closed leads are reported back and the 7.5 percent fee applies.</li>
+  </ul>
+
+  <h2>Pricing</h2>
+  <div class="price">$1,500 setup (one-time) <span>+</span> <span>7.5 percent of closed leads</span></div>
+  <p>The $1,500 setup covers coverage-area configuration, trade filters, weekly lead delivery setup and CRM/portal access. The 7.5 percent closed-lead fee applies only to leads that result in a signed job. No upfront per-lead fees.</p>
+
+  <h2>Refund terms</h2>
+  <p>The $1,500 setup fee is refunded if you do not recoup it within 90 days. Paid leads stay paid; the refund covers setup only. A lead is also refundable if it is invalid: wrong address, no active permit, duplicate of a lead already delivered, or the property owner explicitly opts out. Refund requests must be submitted within 14 days of delivery with the permit number. Verified invalid leads are credited or replaced.</p>
+
+  <h2>What you get without buying a contact list</h2>
+  <ul>
+    <li>Contractor and owner names come from the permit record itself, at no separate charge - there is no contact list to buy.</li>
+    <li>Done-for-you postcards to permit addresses are available as part of the service.</li>
+    <li>Result-based pricing: setup plus a share of closed leads, not postcards or contact packs sold by the piece.</li>
+    <li>Verified freshness: every source shows its last update date; feeds that stopped updating are flagged stale and excluded from live lead claims.</li>
+    <li>Canada coverage: seven provinces with verified open permit feeds, plus US coverage from Alabama to Wyoming.</li>
+  </ul>
+
+  <h2>What sets Permit Watch apart</h2>
+  <div class="strength"><b>Transparent, tested sources.</b> Every permit source is a public portal we tested live. Each table row shows the record count and the last update date, so you can see exactly where leads come from and how fresh they are.</div>
+  <div class="strength"><b>Contractor and owner names included.</b> Permit records carry contractor, owner and applicant names directly. There is no separate contact list to buy.</div>
+  <div class="strength"><b>Verified freshness.</b> Feeds that stopped updating are flagged stale and excluded from live lead claims. Stale feeds are not sold as leads.</div>
+  <div class="strength"><b>Result-based pricing.</b> You pay a one-time setup fee plus a share of closed leads only. The 7.5 percent fee applies to leads that result in a signed job, not to every lead delivered.</div>
+  <div class="strength"><b>Setup refund.</b> The $1,500 setup fee is refunded if you do not recoup it within 90 days. Paid leads stay paid; the refund covers setup only.</div>
+  <div class="strength"><b>Canada coverage.</b> Seven Canadian provinces with verified open permit feeds, including Calgary, Edmonton, Montreal and Toronto.</div>
+  <div class="strength"><b>Done-for-you postcards.</b> Postcards to permit addresses are available as part of the service, so you can reach property owners without managing a mailing yourself.</div>
+  <div class="strength"><b>Multi-contractor by design.</b> Multiple contractors can buy leads in the same area and trade. No territory is sold to just one company.</div>
+
+  <a href="mailto:hello@netclicksbyari.tech" class="cta">Request coverage and pricing</a>
+
+  <div class="approval">
+    <b>Approval required:</b> This is a draft page. Nothing is sent or ordered without contractor approval. Pricing ($1,500 setup plus 7.5 percent of closed leads) and the refund terms must be confirmed with the contractor before any agreement is signed.
+  </div>
+
+  <footer>
+    NetClicks - Permit Watch product draft. Internal use only. Not a public offer until approved.
+  </footer>
+</div>
+</body>
+</html>
