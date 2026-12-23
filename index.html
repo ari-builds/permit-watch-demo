@@ -205,6 +205,7 @@ const cls=r=>{
   return "residential";
 };
 const isOpen=r=>!r.contractorname;
+const isHome=isOpen;
 const who=r=>!r.applicantname?"":BIZ.test(r.applicantname)?"Via designer":"Homeowner";
 const wantClass=()=>$("fClass")?$("fClass").value:"";
 const cost=r=>parseFloat(r.estprojectcost||0);
