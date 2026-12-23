@@ -6,105 +6,517 @@
 <title>Permit Watch - Permit Leads for Contractors</title>
 <meta name="description" content="Permit Watch delivers weekly building and demolition permit leads to residential contractors and trades. $1,500 setup plus 7.5 percent of closed leads.">
 <style>
-  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; padding: 0; color: #1a1a1a; line-height: 1.5; }
-  .container { max-width: 800px; margin: 0 auto; padding: 24px 16px; }
-  header { border-bottom: 1px solid #ddd; padding-bottom: 16px; margin-bottom: 24px; }
-  h1 { font-size: 26px; margin: 0 0 8px 0; }
-  .tagline { color: #555; font-size: 15px; }
-  .draft-badge { display: inline-block; background: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 4px 10px; border-radius: 4px; font-size: 13px; margin-bottom: 16px; }
-  h2 { font-size: 19px; margin-top: 26px; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
-  p { margin: 0 0 14px 0; font-size: 15px; }
-  ul { margin: 8px 0 14px 0; padding-left: 22px; }
-  li { margin-bottom: 6px; font-size: 15px; }
-  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px 0; font-size: 14px; }
-  th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
-  th { background: #f5f5f5; }
-  .price { font-size: 20px; font-weight: bold; margin: 10px 0; }
-  .price span { font-weight: normal; font-size: 14px; color: #555; }
-  .cta { display: inline-block; background: #0b5ed6; color: #fff; padding: 12px 20px; text-decoration: none; border-radius: 6px; font-weight: bold; margin-top: 10px; }
-  .cta:hover { background: #0a53be; }
-  .note { background: #f8f9fa; border: 1px solid #ddd; padding: 14px; border-radius: 6px; margin-top: 20px; font-size: 14px; color: #333; }
-  .note b { color: #1a1a1a; }
-  .unverified { background: #fdf3f3; border: 1px solid #e0b0b0; padding: 14px; border-radius: 6px; margin-top: 20px; font-size: 14px; color: #660000; }
-  .unverified b { color: #660000; }
-  footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid #ddd; font-size: 13px; color: #666; }
-  .approval { margin-top: 20px; padding: 14px; background: #f1f8ff; border: 1px solid #bddcff; border-radius: 6px; }
-  .strength { background: #f1f8ff; border: 1px solid #bddcff; padding: 14px; border-radius: 6px; margin-bottom: 12px; }
-  .strength b { color: #1a1a1a; }
+  :root {
+    --color-bg: #ffffff;
+    --color-text: #1a1a1a;
+    --color-text-muted: #555;
+    --color-border: #ddd;
+    --color-border-strong: #bbb;
+    --color-accent: #0b5ed6;
+    --color-accent-hover: #0a53be;
+    --color-badge-bg: #fff3cd;
+    --color-badge-text: #856404;
+    --color-badge-border: #ffeeba;
+    --color-note-bg: #f8f9fa;
+    --color-note-border: #ddd;
+    --color-unverified-bg: #fdf3f3;
+    --color-unverified-border: #e0b0b0;
+    --color-unverified-text: #660000;
+    --color-strength-bg: #f1f8ff;
+    --color-strength-border: #bddcff;
+    --color-approval-bg: #f1f8ff;
+    --color-approval-border: #bddcff;
+    --color-table-head: #f5f5f5;
+    --font-sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 12px 28px rgba(0,0,0,0.12);
+    --transition-fast: 150ms ease;
+    --transition-base: 250ms ease;
+    --z-header: 100;
+    --z-menu: 200;
+    --z-modal: 300;
+    --z-toast: 400;
+    --mobile-bar-height: 64px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+    line-height: 1.6;
+    background: var(--color-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Fade-in animation - early, short, never leaves blanks */
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity var(--transition-base), transform var(--transition-base);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Staggered delay for grouped reveals */
+  .reveal:nth-child(1) { transition-delay: 0ms; }
+  .reveal:nth-child(2) { transition-delay: 40ms; }
+  .reveal:nth-child(3) { transition-delay: 80ms; }
+  .reveal:nth-child(4) { transition-delay: 120ms; }
+  .reveal:nth-child(5) { transition-delay: 160ms; }
+  .reveal:nth-child(6) { transition-delay: 200ms; }
+  .reveal:nth-child(7) { transition-delay: 240ms; }
+  .reveal:nth-child(8) { transition-delay: 280ms; }
+
+  /* Container */
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: var(--space-xl) var(--space-md);
+  }
+
+  /* Sticky header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space-md);
+    margin-bottom: var(--space-xl);
+    backdrop-filter: saturate(180%) blur(8px);
+  }
+
+  h1 {
+    font-size: clamp(24px, 5vw, 32px);
+    margin: 0 0 var(--space-xs) 0;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .tagline {
+    color: var(--color-text-muted);
+    font-size: clamp(14px, 3vw, 16px);
+    margin: 0;
+  }
+
+  .draft-badge {
+    display: inline-block;
+    background: var(--color-badge-bg);
+    color: var(--color-badge-text);
+    border: 1px solid var(--color-badge-border);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    margin-bottom: var(--space-md);
+    font-weight: 500;
+  }
+
+  /* Mobile menu button (hamburger) */
+  .menu-btn {
+    display: none;
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    z-index: calc(var(--z-menu) + 1);
+  }
+  .menu-btn::before,
+  .menu-btn::after,
+  .menu-btn span {
+    display: block;
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    height: 2px;
+    background: var(--color-text);
+    border-radius: 2px;
+    transition: transform var(--transition-base), opacity var(--transition-base);
+  }
+  .menu-btn::before { content: ""; top: 13px; }
+  .menu-btn span { top: 21px; }
+  .menu-btn::after { content: ""; top: 29px; }
+  .menu-btn[aria-expanded="true"]::before { transform: translateY(8px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] span { opacity: 0; }
+  .menu-btn[aria-expanded="true"]::after { transform: translateY(-8px) rotate(-45deg); }
+
+  /* Mobile menu drawer */
+  .mobile-menu {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: min(320px, 85vw);
+    height: 100vh;
+    background: var(--color-bg);
+    border-left: 1px solid var(--color-border);
+    z-index: var(--z-menu);
+    transition: right var(--transition-base);
+    overflow-y: auto;
+    padding: calc(var(--space-xl) + 44px) var(--space-lg) var(--space-xl);
+    box-shadow: var(--shadow-lg);
+  }
+  .mobile-menu.is-open { right: 0; }
+  .mobile-menu-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition-base), visibility var(--transition-base);
+    z-index: calc(var(--z-menu) - 1);
+  }
+  .mobile-menu-overlay.is-open { opacity: 1; visibility: visible; }
+  .mobile-menu nav { display: flex; flex-direction: column; gap: var(--space-xs); }
+  .mobile-menu a {
+    display: block;
+    padding: var(--space-md) var(--space-sm);
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    transition: background var(--transition-fast);
+  }
+  .mobile-menu a:hover,
+  .mobile-menu a:focus { background: var(--color-table-head); }
+
+  /* Mobile bottom sticky bar */
+  .mobile-bar {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--mobile-bar-height);
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    padding: 0 var(--space-md);
+    z-index: var(--z-header);
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+  }
+  .mobile-bar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .mobile-bar .cta {
+    margin: 0;
+    flex: 1;
+    max-width: 280px;
+    text-align: center;
+  }
+
+  /* Section headings */
+  h2 {
+    font-size: clamp(18px, 3.5vw, 22px);
+    margin-top: var(--space-2xl);
+    margin-bottom: var(--space-md);
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--color-border);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  h2:first-of-type { margin-top: var(--space-lg); }
+
+  p { margin: 0 0 var(--space-md) 0; font-size: clamp(14px, 2.5vw, 16px); }
+
+  ul { margin: var(--space-sm) 0 var(--space-md) 0; padding-left: var(--space-xl); }
+  li { margin-bottom: var(--space-xs); font-size: clamp(14px, 2.5vw, 16px); }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; margin: var(--space-md) 0; }
+  table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    font-size: clamp(12px, 2.2vw, 14px);
+  }
+  th, td {
+    border: 1px solid var(--color-border);
+    padding: var(--space-sm) var(--space-md);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--color-table-head);
+    font-weight: 600;
+    position: sticky;
+    top: 60px;
+    z-index: 10;
+  }
+  a { color: var(--color-accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Price */
+  .price {
+    font-size: clamp(18px, 4vw, 24px);
+    font-weight: 700;
+    margin: var(--space-md) 0;
+  }
+  .price span { font-weight: 400; font-size: 0.7em; color: var(--color-text-muted); }
+
+  /* CTA button */
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-accent);
+    color: #fff;
+    padding: var(--space-md) var(--space-xl);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: clamp(14px, 2.5vw, 16px);
+    margin-top: var(--space-sm);
+    border: none;
+    cursor: pointer;
+    transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .cta:hover { background: var(--color-accent-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .cta:active { transform: translateY(0); }
+  .cta:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  /* Note boxes */
+  .note, .unverified, .approval {
+    border-radius: var(--radius-md);
+    padding: var(--space-md) var(--space-lg);
+    margin-top: var(--space-lg);
+    font-size: clamp(13px, 2.3vw, 14px);
+  }
+  .note {
+    background: var(--color-note-bg);
+    border: 1px solid var(--color-note-border);
+    color: var(--color-text);
+  }
+  .note b { color: var(--color-text); }
+  .unverified {
+    background: var(--color-unverified-bg);
+    border: 1px solid var(--color-unverified-border);
+    color: var(--color-unverified-text);
+  }
+  .unverified b { color: var(--color-unverified-text); }
+  .approval {
+    background: var(--color-approval-bg);
+    border: 1px solid var(--color-approval-border);
+    color: var(--color-text);
+  }
+  .approval b { color: var(--color-text); }
+
+  /* Strength cards */
+  .strengths { display: flex; flex-direction: column; gap: var(--space-md); margin-top: var(--space-md); }
+  .strength {
+    background: var(--color-strength-bg);
+    border: 1px solid var(--color-strength-border);
+    padding: var(--space-md) var(--space-lg);
+    border-radius: var(--radius-md);
+    transition: box-shadow var(--transition-base), transform var(--transition-base);
+  }
+  .strength:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .strength b { color: var(--color-text); display: block; margin-bottom: var(--space-xs); font-size: clamp(14px, 2.5vw, 15px); }
+
+  /* Footer */
+  footer {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-border);
+    font-size: 13px;
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  /* Desktop nav (hidden on mobile) */
+  .desktop-nav { display: none; }
+
+  /* Mobile styles */
+  @media (max-width: 640px) {
+    .menu-btn { display: block; }
+    .mobile-bar { display: block; }
+    .container { padding-bottom: calc(var(--space-xl) + var(--mobile-bar-height)); }
+    header { padding-top: var(--space-md); }
+    .desktop-nav { display: none !important; }
+    h2 { margin-top: var(--space-xl); }
+    .strengths { gap: var(--space-sm); }
+    .strength { padding: var(--space-md); }
+  }
+
+  /* Tablet/desktop styles */
+  @media (min-width: 641px) {
+    .desktop-nav {
+      display: flex;
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .desktop-nav a {
+      color: var(--color-text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      padding: var(--space-xs) 0;
+      border-bottom: 2px solid transparent;
+      transition: color var(--transition-fast), border-color var(--transition-fast);
+    }
+    .desktop-nav a:hover { color: var(--color-accent); border-color: var(--color-accent); }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .mobile-menu, .mobile-menu-overlay { transition: none; }
+    .menu-btn::before, .menu-btn::after, .menu-btn span { transition: none; }
+    .strength { transition: none; }
+  }
 </style>
 </head>
 <body>
+<!-- Mobile menu overlay -->
+<div class="mobile-menu-overlay" id="menuOverlay" aria-hidden="true"></div>
+
+<!-- Mobile menu drawer -->
+<nav class="mobile-menu" id="mobileMenu" aria-label="Main navigation">
+  <a href="#what-it-is">What it is</a>
+  <a href="#who-it-is-for">Who it is for</a>
+  <a href="#where-data-comes-from">Where the data comes from</a>
+  <a href="#how-it-works">How it works</a>
+  <a href="#pricing">Pricing</a>
+  <a href="#refund-terms">Refund terms</a>
+  <a href="#what-you-get">What you get</a>
+  <a href="#what-sets-apart">What sets Permit Watch apart</a>
+</nav>
+
+<header>
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-md);">
+    <div>
+      <span class="draft-badge">Pending approval - nothing is sent or ordered without your written approval</span>
+      <h1>Permit Watch</h1>
+      <div class="tagline">New building and demolition permit leads, delivered weekly, for residential contractors and trades.</div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+      <span></span>
+    </button>
+  </div>
+  <nav class="desktop-nav" aria-label="Desktop navigation">
+    <a href="#what-it-is">What it is</a>
+    <a href="#who-it-is-for">Who it is for</a>
+    <a href="#where-data-comes-from">Where the data comes from</a>
+    <a href="#how-it-works">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#refund-terms">Refund terms</a>
+    <a href="#what-you-get">What you get</a>
+    <a href="#what-sets-apart">What sets Permit Watch apart</a>
+  </nav>
+</header>
+
 <div class="container">
-  <header>
-    <span class="draft-badge">Pending approval - nothing is sent or ordered without your written approval</span>
-    <h1>Permit Watch</h1>
-    <div class="tagline">New building and demolition permit leads, delivered weekly, for residential contractors and trades.</div>
-  </header>
+  <section id="what-it-is" class="reveal">
+    <h2>What it is</h2>
+    <p>Permit Watch monitors open permit data from city and county portals and turns new building, demolition and trade permits into leads. Each lead includes the permit address, type, value, issue date, and applicant or contractor name where the portal provides it. Leads are delivered weekly by area and trade so contractors can reach property owners early, before the project goes out to bid.</p>
+  </section>
 
-  <h2>What it is</h2>
-  <p>Permit Watch monitors open permit data from city and county portals and turns new building, demolition and trade permits into leads. Each lead includes the permit address, type, value, issue date, and applicant or contractor name where the portal provides it. Leads are delivered weekly by area and trade so contractors can reach property owners early, before the project goes out to bid.</p>
+  <section id="who-it-is-for" class="reveal">
+    <h2>Who it is for</h2>
+    <p>This is a multi-contractor product. Multiple contractors can buy leads in the same area and trade. Leads are distributed to subscribing contractors based on the coverage area and trade they sign up for, so no territory is sold to just one company. Our first pilot contractor is live and receiving weekly leads. That pilot is the first client, not the only one.</p>
+  </section>
 
-  <h2>Who it is for</h2>
-  <p>This is a multi-contractor product. Multiple contractors can buy leads in the same area and trade. Leads are distributed to subscribing contractors based on the coverage area and trade they sign up for, so no territory is sold to just one company. Our first pilot contractor is live and receiving weekly leads. That pilot is the first client, not the only one.</p>
+  <section id="where-data-comes-from" class="reveal">
+    <h2>Where the data comes from</h2>
+    <p>We pull from open permit portals run by cities and counties (Socrata, ArcGIS Hub, CKAN and OpenDataSoft). Every endpoint listed below was tested live and returned HTTP 200. Counts and update dates are portal-reported at test time.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Area</th><th>Source (portal)</th><th>Records</th><th>Last update evidence</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Calgary, AB</td><td><a href="https://data.calgary.ca/Business-and-Economic-Activity/Building-Permits/c2es-76ed" target="_blank" rel="noopener">Calgary building permits</a></td><td>505,971</td><td>Rows updated 2026-12-19 (data.calgary.ca/resource/c2es-76ed.json)</td></tr>
+          <tr><td>New York City, NY</td><td><a href="https://data.cityofnewyork.us/Housing-Development/DOB-Permit-Issuance/ipu4-2q9a" target="_blank" rel="noopener">NYC DOB permit issuance</a></td><td>3,991,869</td><td>Rows updated 2026-12-19 (data.cityofnewyork.us/resource/ipu4-2q9a.json)</td></tr>
+          <tr><td>Austin, TX</td><td><a href="https://datahub.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu" target="_blank" rel="noopener">Austin issued construction permits</a></td><td>2,390,823</td><td>Rows updated 2026-12-19 (datahub.austintexas.gov/resource/3syk-w9eu.json)</td></tr>
+          <tr><td>Toronto, ON</td><td><a href="https://open.toronto.ca/dataset/building-permits-active-permits/" target="_blank" rel="noopener">Toronto active building permits</a></td><td>178,860</td><td>Datastore resource/package updated 2026-12-21 (ckan0.cf.opendata.inter.prod-toronto.ca)</td></tr>
+          <tr><td>Montreal, QC</td><td><a href="https://donnees.montreal.ca/api/3/action/datastore_search?resource_id=5232a72d-235a-48eb-ae20-bb9d501300ad&limit=2" target="_blank" rel="noopener">Montreal construction/demolition permits API</a></td><td>565,488</td><td>Dataset updated 2026-12-17 (donnees.montreal.ca API)</td></tr>
+          <tr><td>Edmonton, AB</td><td><a href="https://data.edmonton.ca/Urban-Planning-Economy/General-Building-Permits/24uj-dj8v" target="_blank" rel="noopener">Edmonton general building permits</a></td><td>250,234</td><td>Rows updated 2026-12-19 (data.edmonton.ca/resource/24uj-dj8v.json)</td></tr>
+          <tr><td>Seattle, WA</td><td><a href="https://cos-data.seattle.gov/Built-Environment/Building-Permits/76t5-zqzr" target="_blank" rel="noopener">Seattle building permits</a></td><td>194,950</td><td>Daily; rows updated 2026-12-19 (cos-data.seattle.gov/resource/76t5-zqzr.json)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><b>Coverage:</b> 84 working open permit endpoints across 46 US jurisdictions (45 states plus DC) and 7 Canadian provinces (Alberta, British Columbia, Manitoba, New Brunswick, Nova Scotia, Ontario, Quebec). Each endpoint tested live and returned HTTP 200 on 2026-12-20. Full register of tested endpoints: <a href="https://raw.githubusercontent.com/ari-builds/permit-watch-demo/main/fetchers/sources.json" target="_blank" rel="noopener">https://raw.githubusercontent.com/ari-builds/permit-watch-demo/main/fetchers/sources.json</a></p>
 
-  <h2>Where the data comes from</h2>
-  <p>We pull from open permit portals run by cities and counties (Socrata, ArcGIS Hub, CKAN and OpenDataSoft). Every endpoint listed below was tested live and returned HTTP 200. Counts and update dates are portal-reported at test time.</p>
-  <table>
-    <thead>
-      <tr><th>Area</th><th>Source (portal)</th><th>Records</th><th>Last update evidence</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>Calgary, AB</td><td><a href="https://data.calgary.ca/Business-and-Economic-Activity/Building-Permits/c2es-76ed">Calgary building permits</a></td><td>505,971</td><td>Rows updated 2026-12-19 (data.calgary.ca/resource/c2es-76ed.json)</td></tr>
-      <tr><td>New York City, NY</td><td><a href="https://data.cityofnewyork.us/Housing-Development/DOB-Permit-Issuance/ipu4-2q9a">NYC DOB permit issuance</a></td><td>3,991,869</td><td>Rows updated 2026-12-19 (data.cityofnewyork.us/resource/ipu4-2q9a.json)</td></tr>
-      <tr><td>Austin, TX</td><td><a href="https://datahub.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu">Austin issued construction permits</a></td><td>2,390,823</td><td>Rows updated 2026-12-19 (datahub.austintexas.gov/resource/3syk-w9eu.json)</td></tr>
-      <tr><td>Toronto, ON</td><td><a href="https://open.toronto.ca/dataset/building-permits-active-permits/">Toronto active building permits</a></td><td>178,860</td><td>Datastore resource/package updated 2026-12-21 (ckan0.cf.opendata.inter.prod-toronto.ca)</td></tr>
-      <tr><td>Montreal, QC</td><td><a href="https://donnees.montreal.ca/api/3/action/datastore_search?resource_id=5232a72d-235a-48eb-ae20-bb9d501300ad&limit=2">Montreal construction/demolition permits API</a></td><td>565,488</td><td>Dataset updated 2026-12-17 (donnees.montreal.ca API)</td></tr>
-      <tr><td>Edmonton, AB</td><td><a href="https://data.edmonton.ca/Urban-Planning-Economy/General-Building-Permits/24uj-dj8v">Edmonton general building permits</a></td><td>250,234</td><td>Rows updated 2026-12-19 (data.edmonton.ca/resource/24uj-dj8v.json)</td></tr>
-      <tr><td>Seattle, WA</td><td><a href="https://cos-data.seattle.gov/Built-Environment/Building-Permits/76t5-zqzr">Seattle building permits</a></td><td>194,950</td><td>Daily; rows updated 2026-12-19 (cos-data.seattle.gov/resource/76t5-zqzr.json)</td></tr>
-    </tbody>
-  </table>
-  <p class="note"><b>Coverage:</b> 84 working open permit endpoints across 46 US jurisdictions (45 states plus DC) and 7 Canadian provinces (Alberta, British Columbia, Manitoba, New Brunswick, Nova Scotia, Ontario, Quebec). Each endpoint tested live and returned HTTP 200 on 2026-12-20. Full register of tested endpoints: https://raw.githubusercontent.com/ari-builds/permit-watch-demo/main/fetchers/sources.json</p>
+    <div class="unverified"><b>UNVERIFIED - our research, not confirmed on a public portal page:</b> we found no verified open permit feed yet for Alaska, Indiana, Iowa, Oklahoma or West Virginia, or for Saskatchewan, PEI, Newfoundland and Labrador, Yukon, Northwest Territories or Nunavut. We add a jurisdiction as soon as a working public feed appears.</div>
+  </section>
 
-  <div class="unverified"><b>UNVERIFIED - our research, not confirmed on a public portal page:</b> we found no verified open permit feed yet for Alaska, Indiana, Iowa, Oklahoma or West Virginia, or for Saskatchewan, PEI, Newfoundland and Labrador, Yukon, Northwest Territories or Nunavut. We add a jurisdiction as soon as a working public feed appears.</div>
+  <section id="how-it-works" class="reveal">
+    <h2>How it works</h2>
+    <ul>
+      <li>Contractor picks a coverage area (city or county) and one or more trades.</li>
+      <li>Permit Watch pulls new permits weekly from open data portals.</li>
+      <li>Leads are delivered to subscribing contractors with permit details and source link.</li>
+      <li>Contractor reaches out to the property owner or applicant.</li>
+      <li>Closed leads are reported back and the 7.5 percent fee applies.</li>
+    </ul>
+  </section>
 
-  <h2>How it works</h2>
-  <ul>
-    <li>Contractor picks a coverage area (city or county) and one or more trades.</li>
-    <li>Permit Watch pulls new permits weekly from open data portals.</li>
-    <li>Leads are delivered to subscribing contractors with permit details and source link.</li>
-    <li>Contractor reaches out to the property owner or applicant.</li>
-    <li>Closed leads are reported back and the 7.5 percent fee applies.</li>
-  </ul>
+  <section id="pricing" class="reveal">
+    <h2>Pricing</h2>
+    <div class="price">$1,500 setup (one-time) <span>+</span> <span>7.5 percent of closed leads</span></div>
+    <p>The $1,500 setup covers coverage-area configuration, trade filters, weekly lead delivery setup and CRM/portal access. The 7.5 percent closed-lead fee applies only to leads that result in a signed job. No upfront per-lead fees.</p>
+  </section>
 
-  <h2>Pricing</h2>
-  <div class="price">$1,500 setup (one-time) <span>+</span> <span>7.5 percent of closed leads</span></div>
-  <p>The $1,500 setup covers coverage-area configuration, trade filters, weekly lead delivery setup and CRM/portal access. The 7.5 percent closed-lead fee applies only to leads that result in a signed job. No upfront per-lead fees.</p>
+  <section id="refund-terms" class="reveal">
+    <h2>Refund terms</h2>
+    <p>The $1,500 setup fee is refunded if you do not recoup it within 90 days. Paid leads stay paid; the refund covers setup only. A lead is also refundable if it is invalid: wrong address, no active permit, duplicate of a lead already delivered, or the property owner explicitly opts out. Refund requests must be submitted within 14 days of delivery with the permit number. Verified invalid leads are credited or replaced.</p>
+  </section>
 
-  <h2>Refund terms</h2>
-  <p>The $1,500 setup fee is refunded if you do not recoup it within 90 days. Paid leads stay paid; the refund covers setup only. A lead is also refundable if it is invalid: wrong address, no active permit, duplicate of a lead already delivered, or the property owner explicitly opts out. Refund requests must be submitted within 14 days of delivery with the permit number. Verified invalid leads are credited or replaced.</p>
+  <section id="what-you-get" class="reveal">
+    <h2>What you get without buying a contact list</h2>
+    <ul>
+      <li>Contractor and owner names come from the permit record itself, at no separate charge - there is no contact list to buy.</li>
+      <li>Done-for-you postcards to permit addresses are available as part of the service.</li>
+      <li>Result-based pricing: setup plus a share of closed leads, not postcards or contact packs sold by the piece.</li>
+      <li>Verified freshness: every source shows its last update date; feeds that stopped updating are flagged stale and excluded from live lead claims.</li>
+      <li>Canada coverage: seven provinces with verified open permit feeds, plus US coverage from Alabama to Wyoming.</li>
+    </ul>
+  </section>
 
-  <h2>What you get without buying a contact list</h2>
-  <ul>
-    <li>Contractor and owner names come from the permit record itself, at no separate charge - there is no contact list to buy.</li>
-    <li>Done-for-you postcards to permit addresses are available as part of the service.</li>
-    <li>Result-based pricing: setup plus a share of closed leads, not postcards or contact packs sold by the piece.</li>
-    <li>Verified freshness: every source shows its last update date; feeds that stopped updating are flagged stale and excluded from live lead claims.</li>
-    <li>Canada coverage: seven provinces with verified open permit feeds, plus US coverage from Alabama to Wyoming.</li>
-  </ul>
+  <section id="what-sets-apart" class="reveal">
+    <h2>What sets Permit Watch apart</h2>
+    <div class="strengths">
+      <div class="strength reveal"><b>Transparent, tested sources.</b> Every permit source is a public portal we tested live. Each table row shows the record count and the last update date, so you can see exactly where leads come from and how fresh they are.</div>
+      <div class="strength reveal"><b>Contractor and owner names included.</b> Permit records carry contractor, owner and applicant names directly. There is no separate contact list to buy.</div>
+      <div class="strength reveal"><b>Verified freshness.</b> Feeds that stopped updating are flagged stale and excluded from live lead claims. Stale feeds are not sold as leads.</div>
+      <div class="strength reveal"><b>Result-based pricing.</b> You pay a one-time setup fee plus a share of closed leads only. The 7.5 percent fee applies to leads that result in a signed job, not to every lead delivered.</div>
+      <div class="strength reveal"><b>Setup refund.</b> The $1,500 setup fee is refunded if you do not recoup it within 90 days. Paid leads stay paid; the refund covers setup only.</div>
+      <div class="strength reveal"><b>Canada coverage.</b> Seven Canadian provinces with verified open permit feeds, including Calgary, Edmonton, Montreal and Toronto.</div>
+      <div class="strength reveal"><b>Done-for-you postcards.</b> Postcards to permit addresses are available as part of the service, so you can reach property owners without managing a mailing yourself.</div>
+      <div class="strength reveal"><b>Multi-contractor by design.</b> Multiple contractors can buy leads in the same area and trade. No territory is sold to just one company.</div>
+    </div>
+  </section>
 
-  <h2>What sets Permit Watch apart</h2>
-  <div class="strength"><b>Transparent, tested sources.</b> Every permit source is a public portal we tested live. Each table row shows the record count and the last update date, so you can see exactly where leads come from and how fresh they are.</div>
-  <div class="strength"><b>Contractor and owner names included.</b> Permit records carry contractor, owner and applicant names directly. There is no separate contact list to buy.</div>
-  <div class="strength"><b>Verified freshness.</b> Feeds that stopped updating are flagged stale and excluded from live lead claims. Stale feeds are not sold as leads.</div>
-  <div class="strength"><b>Result-based pricing.</b> You pay a one-time setup fee plus a share of closed leads only. The 7.5 percent fee applies to leads that result in a signed job, not to every lead delivered.</div>
-  <div class="strength"><b>Setup refund.</b> The $1,500 setup fee is refunded if you do not recoup it within 90 days. Paid leads stay paid; the refund covers setup only.</div>
-  <div class="strength"><b>Canada coverage.</b> Seven Canadian provinces with verified open permit feeds, including Calgary, Edmonton, Montreal and Toronto.</div>
-  <div class="strength"><b>Done-for-you postcards.</b> Postcards to permit addresses are available as part of the service, so you can reach property owners without managing a mailing yourself.</div>
-  <div class="strength"><b>Multi-contractor by design.</b> Multiple contractors can buy leads in the same area and trade. No territory is sold to just one company.</div>
+  <a href="mailto:hello@netclicksbyari.tech" class="cta reveal">Request coverage and pricing</a>
 
-  <a href="mailto:hello@netclicksbyari.tech" class="cta">Request coverage and pricing</a>
-
-  <div class="approval">
+  <div class="approval reveal">
     <b>Approval required:</b> This is a draft page. Nothing is sent or ordered without contractor approval. Pricing ($1,500 setup plus 7.5 percent of closed leads) and the refund terms must be confirmed with the contractor before any agreement is signed.
   </div>
 
@@ -112,5 +524,98 @@
     NetClicks - Permit Watch product draft. Internal use only. Not a public offer until approved.
   </footer>
 </div>
+
+<!-- Mobile bottom sticky bar -->
+<div class="mobile-bar" role="complementary" aria-label="Quick action">
+  <div class="mobile-bar-inner">
+    <a href="mailto:hello@netclicksbyari.tech" class="cta">Request coverage and pricing</a>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // Mobile menu toggle
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const menuOverlay = document.getElementById('menuOverlay');
+
+  function openMenu() {
+    menuBtn.setAttribute('aria-expanded', 'true');
+    mobileMenu.classList.add('is-open');
+    menuOverlay.classList.add('is-open');
+    menuOverlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    menuBtn.setAttribute('aria-expanded', 'false');
+    mobileMenu.classList.remove('is-open');
+    menuOverlay.classList.remove('is-open');
+    menuOverlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  function toggleMenu() {
+    if (menuBtn.getAttribute('aria-expanded') === 'true') closeMenu();
+    else openMenu();
+  }
+
+  menuBtn.addEventListener('click', toggleMenu);
+  menuOverlay.addEventListener('click', closeMenu);
+
+  // Close menu on link click
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', closeMenu);
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mobileMenu.classList.contains('is-open')) closeMenu();
+  });
+
+  // IntersectionObserver for fade-in reveals
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const revealElements = document.querySelectorAll('.reveal');
+
+  if (prefersReducedMotion) {
+    revealElements.forEach(el => el.classList.add('is-visible'));
+  } else {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      rootMargin: '0px 0px -10% 0px',
+      threshold: 0.1
+    });
+
+    revealElements.forEach(el => observer.observe(el));
+  }
+
+  // Smooth scroll for anchor links (respect prefers-reduced-motion)
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      const targetId = this.getAttribute('href');
+      if (targetId === '#') return;
+      const target = document.querySelector(targetId);
+      if (target) {
+        e.preventDefault();
+        const headerOffset = 80;
+        const elementPosition = target.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+        if (prefersReducedMotion) {
+          window.scrollTo(0, offsetPosition);
+        } else {
+          window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+        }
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>
