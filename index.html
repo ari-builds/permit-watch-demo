@@ -562,7 +562,7 @@ $("tPortal").onclick=()=>{
    <div class="plist">${rows.map(r=>`<div><span>${addrCell(r)}</span><span>${cost(r)?money(cost(r)):""}</span></div>`).join("")||'<div>No permits match the filters.</div>'}</div>
    <p class="note">Addresses stay masked in the portal until the agreement is signed. Send Steve this link with ?k=blumer-signed only after he signs, and every portal visit pings your phone.</p>`;
   p.scrollIntoView({behavior:"smooth",block:"nearest"});
-});
+};
 [["list","early"],["list2","leads"],["list3","freshnc"]].forEach(([id])=>{
   const el=document.getElementById(id);if(!el)return;
   el.addEventListener("click",e=>{
